@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Fizika AI</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263650;--txt:#eef4ff;--muted:#9aabc4;--blue:#60a5fa;--cyan:#67e8f9;--green:#34d399;--red:#fb7185}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#18365a 0,transparent 32%),var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.shell{max-width:1200px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{font-size:23px;font-weight:850}.brand span{color:var(--cyan)}.muted{color:var(--muted)}.card{background:linear-gradient(160deg,#142238,#101a2b);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}.hero{padding:26px;background:linear-gradient(110deg,#142b49,#10263d 58%,#143b50);border:1px solid #294568;border-radius:20px;margin-bottom:18px}.hero h1{margin:6px 0 10px;font-size:clamp(25px,4vw,38px)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button,.secondary{background:#1a2a40;color:#dbeafe;border:1px solid #344966;padding:10px 14px;border-radius:10px}.tabs button.active,.primary{background:linear-gradient(100deg,#3b82f6,#06b6d4);color:white;border:0;padding:11px 16px;border-radius:10px;font-weight:700}.danger{background:#492332;color:#ffdce3;border:1px solid #7b3348;padding:9px 13px;border-radius:9px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field input,.field select,.field textarea{width:100%;background:#0e1929;border:1px solid #2a3b55;color:var(--txt);border-radius:10px;padding:11px 12px}.field textarea{min-height:90px;resize:vertical}.field label{font-size:13px;color:#c5d4e8}.hidden{display:none!important}.notice{padding:11px 13px;border:1px solid #725d2b;background:#322b1a;color:#f8dda0;border-radius:10px;margin:10px 0}.success{border-color:#246a56;background:#12352f;color:#baf7df}.error{border-color:#7b3348;background:#3b1c2a;color:#ffdce3}.item{border:1px solid var(--line);background:#101b2c;padding:14px;border-radius:12px;margin:9px 0}.item h3{margin:0 0 5px}.pill{display:inline-block;background:#123447;color:var(--cyan);padding:4px 8px;border-radius:20px;font-size:12px}.small{font-size:12px}.score{color:var(--green);font-weight:800}.labChoice{white-space:normal}.lab-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lab-controls label{display:block;color:#c5d4e8;font-size:13px}.lab-controls input{width:100%;accent-color:#60a5fa}.lab-result{font-size:clamp(25px,4vw,36px);font-weight:850;color:var(--green)}.meter{height:14px;background:#263650;border-radius:10px;overflow:hidden}.meter>div{height:100%;background:linear-gradient(90deg,#3b82f6,#34d399);width:0%;transition:width .2s}.lab-note{border-left:3px solid var(--cyan);padding:9px 12px;background:#10283a;border-radius:6px;margin-top:12px}@media(max-width:680px){.lab-controls{grid-template-columns:1fr}}a{color:var(--cyan)}@media(max-width:680px){.shell{padding:13px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.brand{font-size:20px}}
+</style></head><body><div class="shell">
+<header class="top"><div class="brand">⚛ Fizika <span>AI</span></div><div id="userbar" class="row hidden"><span id="who" class="muted"></span><button class="secondary" id="logout">Chiqish</button></div></header>
+<section id="auth"><div class="hero"><div class="pill">Zangiota tuman ixtisoslashtirilgan maktabi</div><h1>Fizikani anglang. Bilimni sinang.</h1><p class="muted">7–11-sinflar uchun topshiriqlar, yechimlar va natijalar yagona platformada.</p></div><div class="grid"><div class="card"><h2>Tizimga kirish</h2><form id="loginForm"><div class="field"><label>Login</label><input name="username" required minlength="3" autocomplete="username"></div><div class="field"><label>Parol</label><input name="password" type="password" required autocomplete="current-password"></div><button class="primary">Kirish</button></form></div><div class="card"><h2>O‘quvchi ro‘yxatdan o‘tishi</h2><form id="registerForm"><div class="field"><label>F.I.Sh.</label><input name="full_name" required minlength="2"></div><div class="field"><label>Login</label><input name="username" required minlength="3"></div><div class="field"><label>Parol (kamida 8 belgi)</label><input name="password" type="password" required minlength="8"></div><div class="field"><label>Sinf</label><select name="grade" required><option value="">Sinfni tanlang</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select></div><button class="primary">Ro‘yxatdan o‘tish</button></form></div></div><div id="authMsg" class="notice hidden"></div></section>
+<section id="app" class="hidden"><div class="hero"><div class="pill" id="rolePill">Shaxsiy kabinet</div><h1 id="welcome">Xush kelibsiz!</h1><p class="muted">Topshiriqlarni bajaring, yechimlarni yuboring va natijalarni kuzating.</p></div><nav class="tabs"><button class="active" data-tab="tasks">Topshiriqlar</button><button data-tab="lessons">Darslar</button><button data-tab="problems">Masalalar banki</button><button data-tab="quiz">Testlar</button><button data-tab="labs">Virtual laboratoriya</button><button data-tab="submissions">Yechimlar va baholar</button><button data-tab="profile" id="profileTab">Bilim xaritasi</button><button data-tab="create" id="createTab" class="hidden">Topshiriq yaratish</button><button data-tab="classes" id="classesTab" class="hidden">Sinflar va jurnal</button><button data-tab="exams" id="examsTab" class="hidden">BSB / ChSB</button><button data-tab="teacherSetup" id="setupTab" class="hidden">O‘qituvchi yaratish</button></nav>
+<div id="lessons" class="tabpage hidden"><h2>Fan mavzulari</h2><div id="lessonList" class="muted">Yuklanmoqda...</div><div id="lessonDetail"></div></div>
+<div id="problems" class="tabpage hidden"><div class="row" style="justify-content:space-between"><h2>Masalalar banki</h2><div class="row"><label class="small muted" for="problemGrade">Sinf:</label><select id="problemGrade" class="secondary" style="padding:9px"></select><button class="secondary" id="refreshProblems">Yangilash</button></div></div><p class="muted">Ish rejangizdagi boshlang‘ich mavzular asosida 30 ta mustaqil masala. Javoblarni daftar yoki alohida faylda tayyorlang.</p><div id="problemSource" class="small muted"></div><div id="problemList">Yuklanmoqda...</div><div class="card"><div class="row" style="justify-content:space-between"><h3>Yuborilgan masala javoblari</h3><button class="secondary" id="refreshProblemSubs">Yangilash</button></div><div id="problemSubmissionList" class="muted">Yuklanmoqda...</div></div></div>\n<div id="quiz" class="tabpage hidden"><h2>Nazorat testi</h2><div id="quizArea" class="muted">Avval darslar bo‘limidan mavzuni tanlang.</div></div>
+<div id="labs" class="tabpage hidden"><h2>Virtual laboratoriya</h2><p class="muted">Fizik kattaliklarni o‘zgartiring va natijaning qanday o‘zgarishini kuzating. Bu tajribalar o‘quv simulyatsiyasidir.</p><div class="row" style="gap:8px;margin:12px 0"><button class="secondary labChoice active" data-lab="ohm">Om qonuni</button><button class="secondary labChoice" data-lab="motion">Tekis harakat</button><button class="secondary labChoice" data-lab="density">Zichlik</button><button class="secondary labChoice" data-lab="reflection">Yorug‘lik qaytishi</button><button class="secondary labChoice" data-lab="lens">Yig‘uvchi linza</button><button class="secondary labChoice" data-lab="conduction">Issiqlik o‘tkazuvchanlik</button><button class="secondary labChoice" data-lab="convection">Konveksiya</button><button class="secondary labChoice" data-lab="radiation">Nurlanish</button><button class="secondary labChoice" data-lab="newton">Nyuton qonunlari</button><button class="secondary labChoice" data-lab="friction">Ishqalanish</button><button class="secondary labChoice" data-lab="energy">Mexanik energiya</button><button class="secondary labChoice" data-lab="momentum">Impuls</button><button class="secondary labChoice" data-lab="circuit">Elektr zanjiri</button><button class="secondary labChoice" data-lab="seriesparallel">Ketma-ket va parallel ulanish</button><button class="secondary labChoice" data-lab="generator">Generator</button><button class="secondary labChoice" data-lab="transformer">Transformator</button><button class="secondary labChoice" data-lab="optics">Optika laboratoriyasi</button><button class="secondary labChoice" data-lab="oscillations">Tebranish va tovush</button><button class="secondary labChoice" data-lab="atomic">Atom fizikasi va radioaktivlik</button><button class="secondary labChoice" data-lab="nuclear">Yadro fizikasi va bog‘lanish energiyasi</button><button class="secondary labChoice" data-lab="emwaves">Elektromagnit to‘lqinlar va spektr</button><button class="secondary labChoice" data-lab="fields">Elektr va magnit maydoni</button><button class="secondary labChoice" data-lab="induction">Faradey qonuni va induksiya</button><button class="secondary labChoice" data-lab="waves">Mexanik to‘lqinlar va akustika</button><button class="secondary labChoice" data-lab="thermo">Issiqlik fizikasi va termodinamika</button></div><div id="labArea"></div></div>
+<div id="profile" class="tabpage hidden"><div class="row" style="justify-content:space-between"><h2>AI bilim xaritasi</h2><button class="secondary" id="refreshProfile">Yangilash</button></div><p class="muted">Testlar va masala yechimlari natijalariga asoslangan bilim holati.</p><div id="profileArea">Yuklanmoqda...</div></div>
+<div id="tasks" class="tabpage"><div class="row" style="justify-content:space-between"><h2>Topshiriqlar</h2><button class="secondary" id="refreshTasks">Yangilash</button></div><div id="taskList" class="muted">Yuklanmoqda...</div></div>
+<div id="submissions" class="tabpage hidden"><div class="row" style="justify-content:space-between"><h2 id="subTitle">Yechimlar</h2><button class="secondary" id="refreshSubs">Yangilash</button></div><div id="submissionList" class="muted">Yuklanmoqda...</div></div>
+<div id="create" class="tabpage hidden"><div class="card"><h2>Yangi topshiriq</h2><form id="assignmentForm"><div class="field"><label>Topshiriq nomi</label><input name="title" required></div><div class="field"><label>Mavzu</label><input name="topic" required></div><div class="field"><label>Sinf</label><select name="grade"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select></div><div class="field"><label>Shart va ko‘rsatmalar</label><textarea name="description"></textarea></div><button class="primary">Topshiriqni yaratish</button></form></div></div>
+<div id="classes" class="tabpage hidden"><h2>Sinflar va elektron jurnal</h2><div class="card"><h3>Yangi sinf qo‘shish</h3><form id="classForm"><div class="field"><label>Sinf nomi (masalan, 7-A)</label><input name="name" placeholder="7-A" pattern="(7|8|9|10|11)-[A-E]" required></div><button class="primary">Sinf qo‘shish</button></form></div><div id="classList"></div><div id="classDetail"></div></div>
+<div id="exams" class="tabpage hidden"><h2>BSB / ChSB nazorat ishlari</h2><div class="card"><h3>Demo variant yuklash</h3><form id="templateForm" enctype="multipart/form-data"><div class="field"><label>Sinf</label><select name="grade"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select></div><div class="field"><label>Nazorat turi</label><select name="exam_type"><option>BSB</option><option>ChSB</option></select></div><div class="field"><label>Namuna nomi</label><input name="title" required></div><div class="field"><label>PDF yoki Word namuna</label><input name="file" type="file" accept=".pdf,.doc,.docx" required></div><button class="primary">Namunani yuklash</button></form><div id="templateMsg"></div></div><div class="card"><h3>Saqlangan namunalar</h3><button class="secondary" id="refreshTemplates">Yangilash</button><div id="templateList"></div><p class="muted small">BSB uchun 2 ta, ChSB uchun 10 ta variant yaratish AI integratsiyasini talab qiladi. Serverda OPENAI_API_KEY va hujjatlarni o‘qish moduli sozlanmaguncha generatsiya faollashtirilmaydi.</p></div></div>
+<div id="teacherSetup" class="tabpage hidden"><div class="card"><h2>Birinchi o‘qituvchi akkauntini yaratish</h2><p class="muted">Bu amal faqat serverda TEACHER_SETUP_TOKEN sozlangan bo‘lsa ishlaydi. Tokenni hech kimga oshkor qilmang.</p><form id="setupForm"><div class="field"><label>Maxsus sozlash tokeni</label><input name="token" type="password" required></div><div class="field"><label>F.I.Sh.</label><input name="full_name" required></div><div class="field"><label>Login</label><input name="username" required minlength="3"></div><div class="field"><label>Parol</label><input name="password" type="password" required minlength="8"></div><button class="primary">O‘qituvchi akkauntini yaratish</button></form></div></div>
+<div id="appMsg" class="notice hidden"></div></section></div>
+<script>
+const $=s=>document.querySelector(s);const $$=s=>document.querySelectorAll(s);let me=null;
+function message(el,msg,kind=''){el.textContent=msg;el.className='notice '+kind;el.classList.remove('hidden')}
+async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origin',...opts});let d;try{d=await r.json()}catch{d={detail:'Server javobi o‘qilmadi.'}}if(!r.ok)throw new Error(d.detail||d.message||'Xatolik yuz berdi.');return d}
+function formObj(form){return Object.fromEntries(new FormData(form).entries())}
+function showTab(name){$$('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==name));$$('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='tasks')loadTasks();if(name==='submissions')loadSubs();if(name==='lessons')loadLessons();if(name==='problems')loadProblems();if(name==='profile')loadProfile();if(name==='labs')renderLab('ohm');if(name==='classes')loadClasses();if(name==='exams')loadTemplates()}
+$$('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+async function enter(user){me=user;$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');$('#userbar').classList.remove('hidden');$('#who').textContent=user.full_name+' · '+(user.role==='teacher'?'O‘qituvchi':user.grade+'-sinf');$('#welcome').textContent='Xush kelibsiz, '+user.full_name+'!';$('#rolePill').textContent=user.role==='teacher'?'O‘QITUVCHI KABINETI':'O‘QUVCHI KABINETI';$('#createTab').classList.toggle('hidden',user.role!=='teacher');$('#setupTab').classList.toggle('hidden',user.role!=='teacher');$('#classesTab').classList.toggle('hidden',user.role!=='teacher');$('#examsTab').classList.toggle('hidden',user.role!=='teacher');$('#subTitle').textContent=user.role==='teacher'?'O‘quvchilar yuborgan yechimlar':'Mening yechimlarim';showTab('tasks')}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(formObj(e.target))});await enter(d.user)}catch(err){message($('#authMsg'),err.message,'error')}};
+$('#registerForm').onsubmit=async e=>{e.preventDefault();let p=formObj(e.target);p.grade=Number(p.grade);try{const d=await api('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});message($('#authMsg'),d.message+' Endi login orqali kiring.','success');e.target.reset()}catch(err){message($('#authMsg'),err.message,'error')}};
+$('#logout').onclick=async()=>{try{await api('/api/logout',{method:'POST'})}finally{location.reload()}};
+async function loadLessons(){try{const rows=await api('/api/lessons');$('#lessonList').innerHTML=rows.length?rows.map(l=>`<article class="item"><div class="row"><span class="pill">${l.grade}-sinf · ${esc(l.quarter)}-chorak</span><button class="secondary" onclick="openLesson('${l.id}')">Mavzuni ochish</button><button class="primary" onclick="startQuiz('${l.id}')">10 talik test</button><button class="secondary" onclick="startAdaptiveQuiz('${l.id}')">AI individual test</button></div><h3>${esc(l.title)}</h3><p class="muted">${esc(l.summary)}</p></article>`).join(''):'<p>Bu sinf uchun mavzu kiritilmagan.</p>'}catch(e){$('#lessonList').textContent=e.message}}
+window.openLesson=async id=>{try{const l=await api('/api/lessons/'+id);$('#lessonDetail').innerHTML=`<article class="card"><span class="pill">${l.grade}-sinf · ${esc(l.topic)}</span><h2>${esc(l.title)}</h2><p>${esc(l.summary)}</p><h3>Nazariy ma’lumot</h3><p>${esc(l.theory)}</p><h3>Asosiy formulalar</h3><ul>${l.formulas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Mustaqil ishlash uchun masalalar</h3><ol>${l.practice.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><button class="primary" onclick="startQuiz('${id}')">Mavzu bo‘yicha testni boshlash</button> <button class="secondary" onclick="startPersonalizedStudy('${id}')">AI individual dars</button><div id="personalizedStudy"></div></article>`}catch(e){message($('#appMsg'),e.message,'error')}};
+window.startPersonalizedStudy=async id=>{
+ const box=$('#personalizedStudy');box.innerHTML='<p class="muted">AI oldingi natijalaringizga mos mini-dars tayyorlamoqda...</p>';
+ try{const data=await api(`/api/lessons/${id}/personalized-study`,{method:'POST'});const p=data.study;
+ box.innerHTML=`<article class="item"><h3>AI individual mini-dars: ${esc(data.title)}</h3><p class="small muted">${esc(p.level_note||'')}</p><p><b>Maqsad:</b> ${esc(p.learning_goal||'')}</p>${p.explanation.map(x=>`<section class="item"><h4>${esc(x.heading)}</h4><p>${esc(x.body)}</p></section>`).join('')}<section class="item"><h4>Yechib ko‘rsatilgan misol</h4><p><b>${esc(p.worked_example.question||'')}</b></p><ol>${(p.worked_example.solution_steps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>Javob:</b> ${esc(p.worked_example.answer||'')}</p></section><h4>Ko‘p uchraydigan xatolar</h4><ul>${(p.common_mistakes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>O‘zingizni tekshiring</h4>${p.quick_check.map((x,i)=>`<details class="item"><summary>${i+1}. ${esc(x.question)}</summary><p>${esc(x.answer)}</p></details>`).join('')}<p><b>Keyingi qadam:</b> ${esc(p.next_step||'')}</p><p class="small muted">${esc(data.notice)}</p><button class="primary" onclick="startAdaptiveQuiz('${id}')">Shu mavzudan individual test ishlash</button></article>`;
+ }catch(e){box.textContent=e.message}
+};
+window.startQuiz=async id=>{try{const q=await api(`/api/lessons/${id}/quiz`);$('#quizArea').dataset.lesson=id;$('#quizArea').innerHTML=`<form id="quizForm"><h3>${esc(q.title)} — ${q.questions.length} ta savol</h3>${q.questions.map(x=>`<article class="item"><b>${x.id}. ${esc(x.question)}</b>${x.options.map((o,i)=>`<label class="field"><span><input type="radio" name="q${x.id}" value="${i}" required> ${esc(o)}</span></label>`).join('')}</article>`).join('')}<button class="primary">Testni yakunlash</button></form>`;showTab('quiz');$('#quizForm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),answers={};q.questions.forEach(x=>answers[String(x.id)]=Number(fd.get('q'+x.id)));try{const result=await api(`/api/lessons/${id}/quiz/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});$('#quizArea').innerHTML=`<article class="card"><h2>Test natijasi</h2><div class="hero"><h1>${result.score}/${result.total}</h1><p>${result.percent}%</p><p>${esc(result.message)}</p></div><button class="primary" onclick="startQuiz('${id}')">Qayta ishlash</button></article>`}catch(err){message($('#appMsg'),err.message,'error')}}}catch(e){message($('#appMsg'),e.message,'error')}};
+async function loadTasks(){try{const rows=await api('/api/assignments');$('#taskList').innerHTML=rows.length?rows.map(a=>`<article class="item"><div class="row"><span class="pill">${a.grade}-sinf · ${esc(a.topic)}</span><span class="small muted">${date(a.created_at)}</span></div><h3>${esc(a.title)}</h3><p class="muted">${esc(a.description||'Qo‘shimcha izoh berilmagan.')}</p>${me.role==='student'?`<form class="submitForm" data-id="${a.id}"><div class="field"><label>Yechim fayli (JPG, PNG, WEBP yoki PDF; 10 MB gacha)</label><input name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required></div><button class="primary">Yechimni yuborish</button></form>`:''}</article>`).join(''):'<p class="muted">Hozircha topshiriq yo‘q.</p>';$$('.submitForm').forEach(f=>f.onsubmit=submitWork)}catch(e){$('#taskList').textContent=e.message}}
+async function loadProblems(){try{const sel=$('#problemGrade');if(!sel.options.length){const grades=me.role==='teacher'?[7,8,9,10,11]:[me.grade];sel.innerHTML=grades.map(g=>`<option value="${g}">${g}-sinf</option>`).join('')}const grade=Number(sel.value||me.grade);const bank=await api(`/api/problem-bank?grade=${grade}`);$('#problemSource').textContent=`${bank.title} · ${bank.count} ta masala · Manba: ${bank.source}`;$('#problemList').innerHTML=bank.problems.map(p=>`<article class="item"><div class="row"><span class="pill">${p.number}-masala</span></div><p>${esc(p.text)}</p>${me.role==='student'?`<form class="problemAnswerForm" data-grade="${grade}" data-number="${p.number}"><div class="field"><label>Yechimingiz / javobingiz</label><textarea name="answer" maxlength="5000" placeholder="Berilganlar, formula, hisoblash va javobni yozing..."></textarea></div><div class="field"><label>Yechim rasmi yoki PDF (ixtiyoriy, 10 MB gacha)</label><input name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf"></div><button class="primary">AI tekshiruviga yuborish</button></form>`:''}${me.role==='teacher'?`<details class="item"><summary>AI baholash mezonini sozlash</summary><form class="rubricForm" data-grade="${grade}" data-number="${p.number}"><div class="field"><label>Namunaviy yechim</label><textarea name="reference_solution" required placeholder="To‘liq yechim, formulalar, hisoblash va yakuniy javob"></textarea></div><div class="field"><label>Baholash mezoni (jami 10 ball)</label><textarea name="rubric" required placeholder="Masalan: formula 2 ball, qo‘yish 2 ball, hisoblash 3 ball, birlik 1 ball, javob 2 ball"></textarea></div><button type="button" class="primary" onclick="generateProblemRubric(this)">AI namunaviy yechim va mezon yaratsin</button><button class="primary">Saqlash</button></form></details>`:''}</article>`).join('');document.querySelectorAll('.problemAnswerForm').forEach(f=>f.onsubmit=submitProblemAnswer);document.querySelectorAll('.rubricForm').forEach(f=>{f.onsubmit=saveProblemRubric;loadProblemRubric(f)});loadProblemSubs()}catch(e){$('#problemList').textContent=e.message}}
+$('#problemGrade').onchange=loadProblems;$('#refreshProblems').onclick=loadProblems;
+
+async function submitProblemAnswer(e){e.preventDefault();const f=e.currentTarget;try{const result=await api(`/api/problem-bank/${f.dataset.grade}/${f.dataset.number}/submit`,{method:'POST',body:new FormData(f)});message($('#appMsg'),result.message+(result.score!==null?` AI bahosi: ${result.score}/10`:''),'success');f.reset();loadProblemSubs()}catch(err){message($('#appMsg'),err.message,'error')}}
+async function loadProblemRubric(f){try{const r=await api(`/api/problem-bank/${f.dataset.grade}/${f.dataset.number}/rubric`);f.elements.reference_solution.value=r.reference_solution||'';f.elements.rubric.value=r.rubric||''}catch(e){}}
+async function generateProblemRubric(btn){const f=btn.closest('form');const grade=f.dataset.grade,number=f.dataset.number;const old=btn.textContent;btn.disabled=true;btn.textContent='AI yechim va mezon tuzmoqda...';try{const r=await api(`/api/problem-bank/${grade}/${number}/generate-rubric`,{method:'POST'});f.elements.reference_solution.value=r.reference_solution||'';f.elements.rubric.value=r.rubric||'';let note=r.assumption_note?('\nIzoh: '+r.assumption_note):'';message($('#appMsg'),r.message+note,'success')}catch(err){message($('#appMsg'),err.message,'error')}finally{btn.disabled=false;btn.textContent=old}}
+async function saveProblemRubric(e){e.preventDefault();const f=e.currentTarget;try{const r=await api(`/api/problem-bank/${f.dataset.grade}/${f.dataset.number}/rubric`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(formObj(f))});message($('#appMsg'),r.message,'success')}catch(err){message($('#appMsg'),err.message,'error')}}
+async function loadProblemSubs(){try{const rows=await api('/api/problem-submissions');$('#problemSubmissionList').innerHTML=rows.length?rows.map(s=>`<article class="item"><div class="row"><span class="pill">${s.grade}-sinf · ${s.problem_number}-masala</span>${s.score!==null?`<span class="score">${s.score}/10</span>`:'<span class="muted small">Tekshirilmagan</span>'}</div>${me.role==='teacher'?`<p><b>${esc(s.full_name)}</b> (${esc(s.username)})</p>`:''}<p style="white-space:pre-wrap">${esc(s.answer||'Matnli izoh yo‘q.')}</p>${s.file_name?`<p><a href="/api/problem-submissions/${s.id}/file" target="_blank" rel="noopener">Ilovani ochish: ${esc(s.file_name)}</a></p>`:''}${s.ai_status?`<p class="small muted">AI holati: ${esc(s.ai_status)}</p>`:''}${s.ai_feedback?`<p style="white-space:pre-wrap">AI tahlili: ${esc(s.ai_feedback)}</p>`:''}${me.role==='student'?`<button type="button" class="secondary learningPlanBtn" data-id="${s.id}">Menga individual mashq tuz</button><div class="learningPlanBox" id="learningPlan-${s.id}"></div>`:''}${s.feedback?`<p>Izoh: ${esc(s.feedback)}</p>`:''}${me.role==='teacher'?`<form class="problemGradeForm" data-id="${s.id}"><div class="row"><div class="field" style="min-width:100px"><label>Ball (1–10)</label><input name="score" type="number" min="1" max="10" value="${s.score??''}" required></div><div class="field" style="flex:1;min-width:180px"><label>Izoh</label><input name="feedback" value="${esc(s.feedback||'')}"></div><button class="primary">Baholash</button></div></form>`:''}</article>`).join(''):'<p>Hozircha yuborilgan javob yo‘q.</p>';document.querySelectorAll('.problemGradeForm').forEach(f=>f.onsubmit=gradeProblemAnswer);document.querySelectorAll('.learningPlanBtn').forEach(b=>b.onclick=createLearningPlan);document.querySelectorAll('.learningPlanBox').forEach(async box=>{try{const id=box.id.split('-')[1],r=await api(`/api/problem-submissions/${id}/learning-plan`);if(r.plan)renderLearningPlan(box,r.plan)}catch(e){}})}catch(e){$('#problemSubmissionList').textContent=e.message}}
+
+async function createLearningPlan(e){const b=e.currentTarget,id=b.dataset.id,box=$(`#learningPlan-${id}`),old=b.textContent;b.disabled=true;b.textContent='AI individual mashq tuzmoqda...';try{const r=await api(`/api/problem-submissions/${id}/learning-plan`,{method:'POST'});renderLearningPlan(box,r.plan);message($('#appMsg'),'Siz uchun individual tushuntirish va 3 ta mashq tayyorlandi.','success')}catch(err){message($('#appMsg'),err.message,'error')}finally{b.disabled=false;b.textContent=old}}
+function renderLearningPlan(box,p){box.innerHTML=`<article class="item"><h3>AI individual tavsiyasi</h3><p><b>Tahlil:</b> ${esc(p.diagnosis||'')}</p><p><b>Tushuntirish:</b> ${esc(p.concept_explanation||'')}</p><h4>Yaxshilash bosqichlari</h4><ol>${(p.steps_to_improve||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4>Mustahkamlash uchun 3 ta mashq</h4>${(p.practice||[]).map((x,i)=>`<div class="item"><b>${i+1}. ${esc(x.question||'')}</b><p class="small muted">Ko‘nikma: ${esc(x.skill||'')}</p><details><summary>Javob kalitini ko‘rish</summary><p>${esc(x.answer_key||'')}</p></details></div>`).join('')}<p>${esc(p.encouragement||'')}</p></article>`}
+async function gradeProblemAnswer(e){e.preventDefault();const f=e.currentTarget,p=formObj(f);p.score=Number(p.score);try{await api(`/api/problem-submissions/${f.dataset.id}/grade`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});message($('#appMsg'),'Masala javobi baholandi.','success');loadProblemSubs()}catch(err){message($('#appMsg'),err.message,'error')}}
+
+$('#refreshProblemSubs').onclick=loadProblemSubs;
+
+async function loadProfile(){try{const data=await api('/api/learning-profile');const p=$('#profileArea');if(me.role==='teacher'){p.innerHTML=`<div class="grid"><article class="card"><h3>Sinf bo‘yicha kuzatuv</h3><p>${data.student_count} nafar o‘quvchi</p><p>${data.total_quizzes} ta test natijasi</p><p>${data.total_problem_submissions} ta masala yechimi</p></article><article class="card"><h3>O‘rtacha test natijasi</h3><h1 class="score">${data.average_percent===null?'—':data.average_percent+'%'}</h1></article></div><h3>O‘quvchilar kesimida</h3>${data.students.map(s=>`<article class="item"><div class="row"><b>${esc(s.full_name)}</b><span class="pill">${s.grade||'—'}-sinf</span><span class="score">${s.average_percent===null?'Natija yo‘q':s.average_percent+'%'}</span></div><p class="small muted">${s.quiz_count} ta test · ${s.problem_count} ta masala · Oxirgi faollik: ${s.last_activity?date(s.last_activity):'—'}</p><p>${esc(s.status)}</p></article>`).join('')||'<p>Hozircha o‘quvchi yo‘q.</p>'}`;return}p.innerHTML=`<div class="grid"><article class="card"><h3>Testlar bo‘yicha o‘rtacha</h3><h1 class="score">${data.average_percent===null?'—':data.average_percent+'%'}</h1><p>${data.quiz_count} ta test topshirilgan</p></article><article class="card"><h3>Masalalar</h3><h1>${data.problem_count}</h1><p>Baholangan: ${data.graded_problem_count} ta · O‘rtacha: ${data.average_problem_score===null?'—':data.average_problem_score+'/10'}</p></article></div><h3>Mavzular kesimida</h3>${data.topics.map(t=>`<article class="item"><div class="row"><b>${esc(t.title)}</b><span class="pill">${t.attempts} ta test</span><span class="score">${t.percent}%</span></div><div style="height:9px;background:#263650;border-radius:8px;overflow:hidden"><div style="height:9px;width:${Math.max(0,Math.min(100,t.percent))}%;background:linear-gradient(90deg,#3b82f6,#34d399)"></div></div><p class="small muted">${esc(t.advice)}</p></article>`).join('')||'<p>Hozircha mavzular bo‘yicha yetarli test natijasi yo‘q.</p>'}<h3>AI tavsiyalari</h3><ul>${data.recommendations.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small muted">Bilim xaritasi faqat platformada saqlangan natijalarni aks ettiradi.</p>`}catch(e){$('#profileArea').textContent=e.message}}
+$('#refreshProfile').onclick=loadProfile;
+
+async function submitWork(e){e.preventDefault();const f=e.currentTarget,id=f.dataset.id;const fd=new FormData(f);try{await api(`/api/assignments/${id}/submit`,{method:'POST',body:fd});message($('#appMsg'),'Yechimingiz muvaffaqiyatli yuborildi.','success');f.reset();loadSubs()}catch(err){message($('#appMsg'),err.message,'error')}}
+async function loadSubs(){try{const rows=await api('/api/submissions');$('#submissionList').innerHTML=rows.length?rows.map(s=>`<article class="item"><div class="row"><span class="pill">${esc(s.title)}</span>${s.score!==null?`<span class="score">${s.score}/10 ball</span>`:'<span class="muted small">Tekshirilmagan</span>'}</div>${me.role==='teacher'?`<p>${esc(s.full_name)}</p>`:''}<p class="small muted">Fayl: ${esc(s.file_name)} · ${date(s.submitted_at)}</p><div class="row"><a href="/api/submissions/${s.id}/file" target="_blank" rel="noopener">Yechimni ochish</a></div>${s.feedback?`<p>Izoh: ${esc(s.feedback)}</p>`:''}${me.role==='teacher'?`<form class="gradeForm" data-id="${s.id}"><div class="row"><div class="field" style="min-width:100px"><label>Ball (1–10)</label><input name="score" type="number" min="1" max="10" value="${s.score??10}" required></div><div class="field" style="flex:1;min-width:180px"><label>O‘qituvchi izohi</label><input name="feedback" value="${esc(s.feedback||'')}"></div><button class="primary">Baholash</button></div></form>`:''}</article>`).join(''):'<p class="muted">Hozircha yuborilgan yechimlar yo‘q.</p>';$$('.gradeForm').forEach(f=>f.onsubmit=gradeWork)}catch(e){$('#submissionList').textContent=e.message}}
+async function gradeWork(e){e.preventDefault();const f=e.currentTarget,p=formObj(f);p.score=Number(p.score);try{await api(`/api/submissions/${f.dataset.id}/grade`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});message($('#appMsg'),'Yechim baholandi.','success');loadSubs()}catch(err){message($('#appMsg'),err.message,'error')}}
+$('#assignmentForm').onsubmit=async e=>{e.preventDefault();const p=formObj(e.target);p.grade=Number(p.grade);try{await api('/api/assignments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});message($('#appMsg'),'Topshiriq yaratildi.','success');e.target.reset();showTab('tasks')}catch(err){message($('#appMsg'),err.message,'error')}};
+
+async function loadClasses(){try{const rows=await api('/api/classes');$('#classList').innerHTML=rows.map(c=>`<article class="item"><div class="row"><b>${esc(c.name)}</b><span class="pill">${c.student_count} nafar o‘quvchi</span><button class="secondary" onclick="openClass(${c.id},'${esc(c.name)}')">Sinfni ochish</button></div></article>`).join('')||'<p>Hali sinf yaratilmagan.</p>'}catch(e){$('#classList').textContent=e.message}}
+async function openClass(id,name){try{const students=await api(`/api/classes/${id}/students`);const journal=await api(`/api/classes/${id}/journal`);$('#classDetail').innerHTML=`<div class="card"><h3>${name} — o‘quvchilar</h3><form id="addStudentForm"><div class="field"><label>F.I.Sh.</label><input name="full_name" required></div><div class="field"><label>Login</label><input name="username" required minlength="3"></div><div class="field"><label>Vaqtinchalik parol (kamida 8 belgi)</label><input name="password" required minlength="8"></div><button class="primary">O‘quvchini sinfga qo‘shish</button></form><div id="classStudents">${students.map(s=>`<p>${esc(s.full_name)} · ${esc(s.username)}</p>`).join('')||'O‘quvchi yo‘q.'}</div></div><div class="card"><h3>Elektron jurnal — ${name}</h3><form id="journalForm"><div class="field"><label>O‘quvchi</label><select name="student_id">${students.map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select></div><div class="field"><label>Baholash turi</label><select name="category"><option>Kundalik</option><option>BSB</option><option>ChSB</option><option>Uy vazifasi</option><option>Amaliy ish</option></select></div><div class="field"><label>Ish / mavzu nomi</label><input name="title" required></div><div class="field"><label>Ball</label><input name="score" type="number" min="0" step="0.1" required></div><div class="field"><label>Maksimal ball</label><input name="max_score" type="number" min="0.1" step="0.1" value="10" required></div><div class="field"><label>Izoh</label><input name="note"></div><button class="primary">Jurnalga kiritish</button></form><div id="journalRows">${journal.map(j=>`<article class="item">${esc(j.full_name)} · ${esc(j.category)} · ${esc(j.title)}: <b>${j.score}/${j.max_score}</b></article>`).join('')||'Jurnal yozuvlari hozircha yo‘q.'}</div></div>`;
+$('#addStudentForm').onsubmit=async e=>{e.preventDefault();try{await api(`/api/classes/${id}/students`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(formObj(e.target))});await openClass(id,name);await loadClasses()}catch(err){alert(err.message)}};
+$('#journalForm').onsubmit=async e=>{e.preventDefault();const d=formObj(e.target);d.student_id=Number(d.student_id);d.score=Number(d.score);d.max_score=Number(d.max_score);try{await api(`/api/classes/${id}/journal`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});await openClass(id,name)}catch(err){alert(err.message)}};
+}catch(e){$('#classDetail').textContent=e.message}}
+$('#classForm').onsubmit=async e=>{e.preventDefault();try{await api('/api/classes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(formObj(e.target))});e.target.reset();await loadClasses()}catch(err){alert(err.message)}};
+async function loadTemplates(){try{const rows=await api('/api/exams/templates');$('#templateList').innerHTML=rows.map(x=>`<p>${esc(x.grade+'-sinf')} · ${esc(x.exam_type)} · ${esc(x.title)} (${esc(x.file_name)})</p>`).join('')||'Hali namuna yuklanmagan.'}catch(e){$('#templateList').textContent=e.message}}
+$('#refreshTemplates').onclick=loadTemplates;
+$('#templateForm').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/api/exams/templates',{method:'POST',body:new FormData(e.target),credentials:'same-origin'});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Xatolik');message($('#templateMsg'),d.message,'success');e.target.reset();loadTemplates()}catch(err){message($('#templateMsg'),err.message,'error')}};
+
+$('#setupForm').onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/setup-teacher',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(formObj(e.target))});message($('#appMsg'),d.message,'success');e.target.reset()}catch(err){message($('#appMsg'),err.message,'error')}};
+$('#refreshTasks').onclick=loadTasks;$('#refreshSubs').onclick=loadSubs;
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function date(s){try{return new Date(s+'Z').toLocaleString('uz-UZ')}catch{return s}}
+
+const labDefs={
+ ohm:{title:'Om qonuni: I = U / R',desc:'Kuchlanish va qarshilikni o‘zgartirib, zanjirdagi tok kuchini kuzating.',fields:[['voltage','Kuchlanish U (V)',1,24,12,1],['resistance','Qarshilik R (Ω)',1,48,6,1]],calc:v=>({value:v.voltage/v.resistance,unit:'A',label:'Tok kuchi',formula:`I = ${v.voltage} / ${v.resistance} = ${(v.voltage/v.resistance).toFixed(2)} A`,bar:Math.min(100,(v.voltage/v.resistance)/24*100),note:'Kuchlanish ortsa tok kuchi ortadi; qarshilik ortsa tok kuchi kamayadi.'})},
+ motion:{title:'Tekis harakat: s = v · t',desc:'Tezlik va vaqtni o‘zgartirib, bosib o‘tilgan masofani hisoblang.',fields:[['speed','Tezlik v (m/s)',0,30,5,0.5],['time','Vaqt t (s)',0,60,10,1]],calc:v=>({value:v.speed*v.time,unit:'m',label:'Bosib o‘tilgan masofa',formula:`s = ${v.speed} × ${v.time} = ${(v.speed*v.time).toFixed(2)} m`,bar:Math.min(100,(v.speed*v.time)/1800*100),note:'Tezlik yoki vaqt ikki marta oshsa, ikkinchisi o‘zgarmasa, masofa ham ikki marta oshadi.'})},
+ density:{title:'Zichlik: ρ = m / V',desc:'Jism massasi va hajmini o‘zgartirib, zichlikni aniqlang.',fields:[['mass','Massa m (kg)',0.1,20,2,0.1],['volume','Hajm V (m³)',0.001,2,0.5,0.001]],calc:v=>({value:v.mass/v.volume,unit:'kg/m³',label:'Zichlik',formula:`ρ = ${v.mass} / ${v.volume} = ${(v.mass/v.volume).toFixed(2)} kg/m³`,bar:Math.min(100,(v.mass/v.volume)/20000*100),note:'Bir xil hajmda massa ortsa zichlik ortadi. Bir xil massada hajm ortsa zichlik kamayadi.'})},
+ reflection:{title:'Yorug‘likning qaytish qonuni',desc:'Tushish burchagini o‘zgartiring. Qaytish burchagi normalga nisbatan qanday o‘zgarishini kuzating.',fields:[['incident','Tushish burchagi α (°)',0,89,35,1]],calc:v=>({value:v.incident,unit:'°',label:'Qaytish burchagi β',formula:`β = α = ${v.incident}°`,bar:v.incident/89*100,note:'Yorug‘likning qaytish qonuniga ko‘ra, tushish burchagi qaytish burchagiga teng. Ikkala burchak ham sirtga o‘tkazilgan normaldan o‘lchanadi.'})},
+ lens:{title:'Yig‘uvchi linza: 1/f = 1/dₒ + 1/dᵢ',desc:'Fokus masofasi va buyum masofasini tanlang. Tasvir masofasini yupqa linza formulasi orqali hisoblang.',fields:[['focal','Fokus masofasi f (cm)',5,30,10,1],['object','Buyum masofasi dₒ (cm)',6,100,30,1]],calc:v=>{const den=1/v.focal-1/v.object;if(Math.abs(den)<1e-9)return {value:0,unit:'',label:'Tasvir cheksizlikda',formula:`dₒ = f = ${v.focal} cm; tasvir cheksizlikda`,bar:100,note:'Buyum fokus tekisligida joylashgan: ideal yupqa linza modelida tasvir cheksizlikda hosil bo‘ladi.'};const image=1/den;return {value:Math.abs(image),unit:'cm',label:'Tasvir masofasi |dᵢ|',formula:`1/dᵢ = 1/${v.focal} − 1/${v.object}; dᵢ = ${image.toFixed(2)} cm`,bar:Math.min(100,Math.abs(image)/100*100),note:image>0?'Tasvir haqiqiy: linzaning qarama-qarshi tomonida hosil bo‘ladi.':'Tasvir mavhum: buyum bilan bir tomonda hosil bo‘ladi.'}}}
+,
+ conduction:{title:'Issiqlik o‘tkazuvchanlik',desc:'Material, kesim yuzasi, qalinlik va haroratlar farqi issiqlik oqimiga qanday ta’sir qilishini kuzating.',fields:[['conductivity','Issiqlik o‘tkazuvchanlik koeffitsiyenti k (W/m·K)',0.05,400,200,0.05],['area','Yuza A (m²)',0.01,1,0.2,0.01],['delta','Haroratlar farqi ΔT (K)',1,100,40,1],['thickness','Qalinlik L (m)',0.01,0.2,0.05,0.01]],calc:v=>{const q=v.conductivity*v.area*v.delta/v.thickness;return {value:q,unit:'W',label:'Issiqlik uzatish quvvati (model)',formula:`P = k·A·ΔT/L = ${q.toFixed(2)} W`,bar:Math.min(100,q/800000*100),note:'Kattaroq k, yuza yoki haroratlar farqi issiqlik oqimini oshiradi. Qalinlik ortishi esa uni kamaytiradi.'}}},
+ convection:{title:'Konveksiya',desc:'Suyuqlik yoki gaz bilan jism orasidagi haroratlar farqi va sirt yuzasini o‘zgartiring.',fields:[['coefficient','Konvektiv koeffitsiyent h (W/m²·K)',1,100,15,1],['area','Sirt yuzasi A (m²)',0.01,2,0.5,0.01],['delta','Haroratlar farqi ΔT (K)',1,100,30,1]],calc:v=>{const q=v.coefficient*v.area*v.delta;return {value:q,unit:'W',label:'Konvektiv issiqlik uzatish quvvati',formula:`P = h·A·ΔT = ${q.toFixed(2)} W`,bar:Math.min(100,q/20000*100),note:'Konveksiya suyuqlik yoki gaz oqimi orqali issiqlik uzatilishidir. Bu modelda h doimiy deb olinadi.'}}},
+ radiation:{title:'Issiqlik nurlanishi',desc:'Jism harorati, emissivligi va yuzasini o‘zgartirib, nurlanish quvvatining o‘zgarishini ko‘ring.',fields:[['temperature','Jism harorati T (°C)',20,500,100,1],['emissivity','Emissivlik ε',0.05,1,0.9,0.05],['area','Yuza A (m²)',0.01,2,0.5,0.01],['ambient','Atrof harorati Tₐ (°C)',0,100,20,1]],calc:v=>{const sigma=5.670374419e-8,T=v.temperature+273.15,Ta=v.ambient+273.15;const q=v.emissivity*sigma*v.area*(Math.pow(T,4)-Math.pow(Ta,4));return {value:q,unit:'W',label:'Sof nurlanish quvvati',formula:`P = εσA(T⁴ − Tₐ⁴) = ${q.toFixed(2)} W`,bar:Math.min(100,q/2000*100),note:'Nurlanish elektromagnit to‘lqinlar orqali uzatiladi va vakuumda ham sodir bo‘la oladi. Harorat Kelvinlarda hisoblanadi.'}}}
+
+,
+ newton:{title:'Nyutonning ikkinchi qonuni',desc:'Kuch va massani o‘zgartirib, jism tezlanishini kuzating.',fields:[['force','Natijaviy kuch F (N)',0,100,20,1],['mass','Massa m (kg)',0.5,50,5,0.5]],calc:v=>{const a=v.force/v.mass;return {value:a,unit:'m/s²',label:'Tezlanish a',formula:`a = F/m = ${v.force}/${v.mass} = ${a.toFixed(2)} m/s²`,bar:Math.min(100,a/200*100),note:'Natijaviy kuch ortsa tezlanish ortadi; massa ortsa, bir xil kuchda tezlanish kamayadi.'}}},
+ friction:{title:'Ishqalanish kuchi',desc:'Normal reaksiya kuchi va ishqalanish koeffitsiyentini o‘zgartiring.',fields:[['mu','Ishqalanish koeffitsiyenti μ',0,1,0.3,0.01],['normal','Normal kuch N (N)',0,500,100,1]],calc:v=>{const f=v.mu*v.normal;return {value:f,unit:'N',label:'Sirpanish ishqalanish kuchi',formula:`Fᵢ = μN = ${v.mu} × ${v.normal} = ${f.toFixed(2)} N`,bar:Math.min(100,f/500*100),note:'Soddalashtirilgan modelda ishqalanish kuchi μ va normal kuchga to‘g‘ri proporsional.'}}},
+ energy:{title:'Mexanik energiya',desc:'Massa, tezlik va balandlikni o‘zgartirib, kinetik va potensial energiyalar yig‘indisini hisoblang.',fields:[['mass','Massa m (kg)',0.1,20,2,0.1],['speed','Tezlik v (m/s)',0,30,5,0.5],['height','Balandlik h (m)',0,50,10,0.5]],calc:v=>{const g=9.81,ek=.5*v.mass*v.speed*v.speed,ep=v.mass*g*v.height,total=ek+ep;return {value:total,unit:'J',label:'Mexanik energiya E = Eₖ + Eₚ',formula:`Eₖ=${ek.toFixed(2)} J; Eₚ=${ep.toFixed(2)} J; E=${total.toFixed(2)} J`,bar:Math.min(100,total/10000*100),note:'Bu hisobda h nol sathiga nisbatan o‘lchanadi, g = 9,81 m/s². Havo qarshiligi hisobga olinmagan.'}}},
+ momentum:{title:'Jism impulsi',desc:'Jism massasi va tezligini o‘zgartirib, impulsni hisoblang.',fields:[['mass','Massa m (kg)',0.1,50,3,0.1],['velocity','Tezlik v (m/s)',-30,30,8,0.5]],calc:v=>{const p=v.mass*v.velocity;return {value:Math.abs(p),unit:'kg·m/s',label:'Impuls moduli |p|',formula:`p = mv = ${v.mass} × (${v.velocity}) = ${p.toFixed(2)} kg·m/s`,bar:Math.min(100,Math.abs(p)/1500*100),note:`Impuls yo‘nalishi tezlik yo‘nalishi bilan bir xil. Algebraik qiymati: ${p.toFixed(2)} kg·m/s.`}}}
+
+};
+
+function renderCircuit(){
+ const area=$('#labArea'); if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='circuit'));
+ area.innerHTML=`<article class="card"><h3>Elektr zanjirini virtual yig‘ish</h3><p class="muted">Manba, kalit, lampochka va rezistorni ulang. Kalitni yopib, ampermetr hamda voltmetr ko‘rsatkichlarini kuzating.</p>
+ <div class="lab-controls">
+ <div class="field"><label for="c-voltage">Manba kuchlanishi U (V): <b id="c-voltage-v">12</b></label><input id="c-voltage" type="range" min="1" max="24" step="1" value="12"></div>
+ <div class="field"><label for="c-resistance">Rezistor qarshiligi R (Ω): <b id="c-resistance-v">6</b></label><input id="c-resistance" type="range" min="1" max="48" step="1" value="6"></div>
+ </div>
+ <div class="row" style="gap:14px;flex-wrap:wrap;margin:14px 0">
+ <label><input type="checkbox" id="c-switch" checked> Kalit ulangan</label>
+ <label><input type="checkbox" id="c-bulb" checked> Lampochka ulangan</label>
+ <label><input type="checkbox" id="c-resistor" checked> Rezistor ulangan</label>
+ <label><input type="checkbox" id="c-ammeter" checked> Ampermetr</label>
+ <label><input type="checkbox" id="c-voltmeter" checked> Voltmeter</label>
+ </div>
+ <div class="item"><div id="c-diagram" style="overflow-x:auto"></div><div class="lab-result" id="c-current">2.00 A</div><p id="c-status" class="lab-note"></p><div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="small muted">Ampermetr</span><div id="c-amp-read" class="lab-result">2.00 A</div></div><div><span class="small muted">Voltmeter</span><div id="c-volt-read" class="lab-result">12.00 V</div></div><div><span class="small muted">Lampochka quvvati</span><div id="c-power" class="lab-result">24.00 W</div></div></div></div>
+ <p class="small muted">Model: ideal manba va o‘lchov asboblari, lampochka qarshiligi hisobga olinmagan. Lampochkaning shartli qarshiligi 6 Ω, rezistor esa u bilan ketma-ket ulanadi. Voltmeter lampochka uchlariga parallel ulangan deb qaraladi.</p></article>`;
+ const $c=id=>document.getElementById(id);
+ const update=()=>{
+ const U=Number($c('c-voltage').value),R=Number($c('c-resistance').value);
+ const closed=$c('c-switch').checked,bulb=$c('c-bulb').checked,res=$c('c-resistor').checked;
+ const amp=$c('c-ammeter').checked,volt=$c('c-voltmeter').checked;
+ $c('c-voltage-v').textContent=U;$c('c-resistance-v').textContent=R;
+ const bulbR=6,totalR=(bulb?bulbR:0)+(res?R:0),active=closed&&bulb&&totalR>0,I=active?U/totalR:0;
+ const P=I*I*bulbR,Vbulb=active?I*bulbR:0;
+ $c('c-current').textContent=`Zanjir toki: ${I.toFixed(2)} A`;
+ $c('c-amp-read').textContent=amp&&active?`${I.toFixed(2)} A`:'—';
+ $c('c-volt-read').textContent=volt&&bulb&&closed?`${Vbulb.toFixed(2)} V`:'—';
+ $c('c-power').textContent=bulb&&active?`${P.toFixed(2)} W`:'0.00 W';
+ $c('c-status').textContent=!closed?'Kalit ochiq: zanjir uzilgan, tok o‘tmaydi.':!bulb?'Lampochka ulanmagan: zanjir ishlamaydi.':!res?`Tashqi rezistor ulanmagan. Lampochkaning shartli qarshiligi 6 Ω; tok ${I.toFixed(2)} A.`:`Zanjir yopiq. Umumiy qarshilik R = 6 + ${R} = ${totalR} Ω; I = U/R = ${U}/${totalR} = ${I.toFixed(2)} A.`;
+ const color=active?'#34d399':'#94a3b8';
+ $c('c-diagram').innerHTML=`<svg viewBox="0 0 620 190" width="100%" role="img" aria-label="Batareya, kalit, ampermetr, lampochka va rezistordan iborat elektr zanjiri"><g fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M70 45 H170 M220 45 H285 M335 45 H420 M470 45 H550 V145 H70 V45"/><path d="M170 45 L210 ${closed?45:20}"/><path d="M285 45 H295 M325 45 H335"/><path d="M420 45 H435 M455 45 H470"/></g><g fill="#e2e8f0" font-size="13" text-anchor="middle"><text x="120" y="25">Manba</text><text x="195" y="15">Kalit</text><text x="310" y="25">A</text><text x="450" y="25">Lampochka</text><text x="310" y="178">Zanjir</text></g><g stroke="#e2e8f0" fill="none" stroke-width="3"><path d="M85 35 V55 M98 25 V65"/><circle cx="310" cy="45" r="18"/><circle cx="450" cy="45" r="18"/><path d="M438 33 L462 57 M462 33 L438 57"/><rect x="520" y="105" width="44" height="24" rx="4"/></g><g fill="#e2e8f0" font-size="12"><text x="80" y="85">+ / −</text><text x="520" y="100">R</text><text x="280" y="85">${amp?'Ampermetr ulangan':'Ampermetr yo‘q'}</text><text x="405" y="85">${volt?'Voltmeter parallel':'Voltmeter yo‘q'}</text></g><g stroke="#60a5fa" stroke-width="2" stroke-dasharray="5 4" fill="none"><path d="M430 68 V105 H470 V68"/></g></svg>`;
+ };
+ ['c-voltage','c-resistance','c-switch','c-bulb','c-resistor','c-ammeter','c-voltmeter'].forEach(id=>$c(id).addEventListener('input',update));
+ update();
+}
+
+
+function renderSeriesParallel(){
+ const area=$('#labArea'); if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='seriesparallel'));
+ area.innerHTML=`<article class="card"><h3>Ketma-ket va parallel ulanish</h3><p class="muted">Ulanish turini tanlang, manba kuchlanishi va rezistor qiymatlarini o‘zgartiring. Umumiy qarshilik, tok va har bir rezistordagi kuchlanish/tokni taqqoslang.</p>
+ <div class="field"><label for="sp-mode">Ulanish turi</label><select id="sp-mode"><option value="series">Ketma-ket</option><option value="parallel">Parallel</option></select></div>
+ <div class="lab-controls">
+ <div class="field"><label for="sp-u">Manba kuchlanishi U (V): <b id="sp-u-v">12</b></label><input id="sp-u" type="range" min="1" max="24" value="12"></div>
+ <div class="field"><label for="sp-r1">1-rezistor R₁ (Ω): <b id="sp-r1-v">6</b></label><input id="sp-r1" type="range" min="1" max="100" value="6"></div>
+ <div class="field"><label for="sp-r2">2-rezistor R₂ (Ω): <b id="sp-r2-v">12</b></label><input id="sp-r2" type="range" min="1" max="100" value="12"></div>
+ </div>
+ <div class="item"><div id="sp-diagram" style="overflow-x:auto"></div><div class="lab-result" id="sp-req"></div><p id="sp-formula"></p><div class="lab-controls"><div><span class="small muted">Umumiy tok</span><div class="lab-result" id="sp-itotal"></div></div><div><span class="small muted">R₁ dagi kuchlanish / tok</span><div class="lab-result" id="sp-one"></div></div><div><span class="small muted">R₂ dagi kuchlanish / tok</span><div class="lab-result" id="sp-two"></div></div></div><div class="lab-note" id="sp-rule"></div></div>
+ <p class="small muted">Ideal manba va rezistorlar modeli. Simlar qarshiligi hamda manbaning ichki qarshiligi hisobga olinmaydi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const update=()=>{
+  const mode=el('sp-mode').value,U=+el('sp-u').value,R1=+el('sp-r1').value,R2=+el('sp-r2').value;
+  el('sp-u-v').textContent=U;el('sp-r1-v').textContent=R1;el('sp-r2-v').textContent=R2;
+  let Req,I,I1,I2,V1,V2,formula,rule;
+  if(mode==='series'){
+   Req=R1+R2;I=U/Req;I1=I2=I;V1=I*R1;V2=I*R2;
+   formula=`Rᵤ = R₁ + R₂ = ${R1} + ${R2} = ${Req} Ω; I = U/Rᵤ = ${I.toFixed(2)} A`;
+   rule='Ketma-ket ulanishda tok kuchi barcha elementlarda bir xil. Umumiy kuchlanish rezistorlardagi kuchlanishlar yig‘indisiga teng.';
+  }else{
+   Req=1/(1/R1+1/R2);I=U/Req;V1=V2=U;I1=U/R1;I2=U/R2;
+   formula=`1/Rᵤ = 1/R₁ + 1/R₂; Rᵤ = ${Req.toFixed(2)} Ω; I = I₁ + I₂ = ${I.toFixed(2)} A`;
+   rule='Parallel ulanishda har bir tarmoqdagi kuchlanish bir xil. Umumiy tok tarmoqlardagi toklar yig‘indisiga teng.';
+  }
+  el('sp-req').textContent=`Umumiy qarshilik: ${Req.toFixed(2)} Ω`;
+  el('sp-formula').textContent=formula;
+  el('sp-itotal').textContent=`${I.toFixed(2)} A`;
+  el('sp-one').textContent=`${V1.toFixed(2)} V / ${I1.toFixed(2)} A`;
+  el('sp-two').textContent=`${V2.toFixed(2)} V / ${I2.toFixed(2)} A`;
+  el('sp-rule').textContent=rule;
+  const branch=mode==='series'?'<path d="M100 70 H500"/>':'<path d="M100 70 H180 V35 H420 V70 H500 M180 70 V115 H420 V70"/>';
+  el('sp-diagram').innerHTML=`<svg viewBox="0 0 600 160" width="100%" role="img" aria-label="${mode==='series'?'Ketma-ket':'Parallel'} ulangan ikkita rezistor sxemasi"><g fill="none" stroke="#60a5fa" stroke-width="3" stroke-linejoin="round"><path d="M70 70 H100 M500 70 H540 V135 H70 V70"/><path d="M70 55 V85 M58 60 V80"/><path d="M${mode==='series'?'100 70 H190':'100 70 H180 V35 H420 V70 H500'}"/></g>${mode==='series'?'<g fill="none" stroke="#34d399" stroke-width="3"><rect x="190" y="57" width="80" height="26"/><path d="M270 70 H330"/><rect x="330" y="57" width="80" height="26"/></g>':'<g fill="none" stroke="#34d399" stroke-width="3"><rect x="240" y="22" width="90" height="26"/><rect x="240" y="102" width="90" height="26"/></g>'}<g fill="#e2e8f0" font-size="13"><text x="45" y="45">U=${U} V</text>${mode==='series'?'<text x="230" y="50">R₁</text><text x="370" y="50">R₂</text>':'<text x="350" y="42">R₁</text><text x="350" y="120">R₂</text>'}</g></svg>`;
+ };
+ ['sp-mode','sp-u','sp-r1','sp-r2'].forEach(id=>el(id).addEventListener('input',update));update();
+}
+
+
+function renderInduction(kind){
+ const area=$('#labArea'); if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab===kind));
+ const isGen=kind==='generator';
+ if(isGen){
+ area.innerHTML=`<article class="card"><h3>Elektromagnit induksiya — generator</h3><img src="/static/generator_transformer_lab.webp" alt="Laboratoriya generatori va transformatorining hayotiy ko‘rinishi" style="width:100%;max-height:230px;object-fit:cover;object-position:top;border-radius:12px;margin:8px 0"><p class="muted">Magnit maydonida aylanuvchi g‘altakda induksion EYK hosil bo‘lishini kuzating. Aylanish tezligi, magnit maydoni va o‘ramlar sonini o‘zgartiring.</p>
+ <div class="lab-controls">
+ <div class="field"><label for="g-rpm">Aylanish tezligi (ayl/min): <b id="g-rpm-v">120</b></label><input id="g-rpm" type="range" min="0" max="600" value="120" step="10"></div>
+ <div class="field"><label for="g-turns">O‘ramlar soni N: <b id="g-turns-v">100</b></label><input id="g-turns" type="range" min="20" max="500" value="100" step="10"></div>
+ <div class="field"><label for="g-field">Magnit induksiya B (T): <b id="g-field-v">0.3</b></label><input id="g-field" type="range" min="0.05" max="1" value="0.3" step="0.05"></div>
+ <div class="field"><label for="g-area">G‘altak yuzi A (cm²): <b id="g-area-v">50</b></label><input id="g-area" type="range" min="10" max="200" value="50" step="5"></div>
+ </div><div class="item"><div id="g-visual" style="text-align:center"></div><div class="lab-result" id="g-emf"></div><p id="g-formula"></p><div class="meter"><div id="g-meter"></div></div><div class="lab-note" id="g-note"></div></div>
+ <p class="small muted">Ideal model: Eₘₐₓ = N·B·A·ω. G‘altak qarshiligi, yuklama va mexanik yo‘qotishlar hisobga olinmagan.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const update=()=>{const rpm=+el('g-rpm').value,N=+el('g-turns').value,B=+el('g-field').value,A=+el('g-area').value/10000,omega=2*Math.PI*rpm/60,E=N*B*A*omega;
+ [['g-rpm',rpm],['g-turns',N],['g-field',B],['g-area',+el('g-area').value]].forEach(([id,v])=>el(id+'-v').textContent=v);
+ el('g-emf').textContent=`Maksimal induksion EYK: ${E.toFixed(2)} V`;
+ el('g-formula').textContent=`Eₘₐₓ = N·B·A·ω = ${N} × ${B} × ${A.toFixed(4)} × ${omega.toFixed(2)} = ${E.toFixed(2)} V`;
+ el('g-meter').style.width=Math.min(100,E/100*100)+'%';
+ el('g-note').textContent=rpm===0?'G‘altak aylanmayapti: magnit oqimi o‘zgarmaydi, induksion EYK nol.':'Aylanish tezligi ortishi bilan magnit oqimi tezroq o‘zgaradi va induksion EYK ortadi.';
+ const angle=(Date.now()/500*rpm/120)%360;
+ el('g-visual').innerHTML=`<svg viewBox="0 0 440 150" width="100%" role="img" aria-label="Magnit qutblari orasida aylanuvchi g‘altak animatsiyasi"><rect x="85" y="20" width="65" height="105" rx="8" fill="#dc4545"/><rect x="290" y="20" width="65" height="105" rx="8" fill="#3976d5"/><text x="117" y="78" text-anchor="middle" fill="white" font-size="22">N</text><text x="322" y="78" text-anchor="middle" fill="white" font-size="22">S</text><g transform="translate(220 72) rotate(${angle})"><rect x="-35" y="-48" width="70" height="96" rx="8" fill="none" stroke="#d88a38" stroke-width="8"/><path d="M-25 -38 V38 M-12 -38 V38 M1 -38 V38 M14 -38 V38 M27 -38 V38" stroke="#f3b45c" stroke-width="2"/></g><path d="M150 72 H180 M260 72 H290" stroke="#d9e5f5" stroke-width="2" stroke-dasharray="5 5"/><text x="220" y="145" fill="currentColor" text-anchor="middle" font-size="12">Aylanuvchi g‘altak — ω</text></svg>`;
+ };
+ ['g-rpm','g-turns','g-field','g-area'].forEach(id=>el(id).addEventListener('input',update));update();
+ }else{
+ area.innerHTML=`<article class="card"><h3>Transformator tajribasi</h3><img src="/static/generator_transformer_lab_detail.webp" alt="Temir o‘zakli transformator, mis o‘ramlar va o‘lchov asbobi" style="width:100%;max-height:230px;object-fit:cover;object-position:bottom;border-radius:12px;margin:8px 0"><p class="muted">Birlamchi va ikkilamchi o‘ramlar sonini o‘zgartirib, o‘zgaruvchan tok transformatorining kuchlanishni oshirishi yoki kamaytirishini kuzating.</p>
+ <div class="lab-controls">
+ <div class="field"><label for="t-primary">Birlamchi kuchlanish U₁ (V): <b id="t-primary-v">220</b></label><input id="t-primary" type="range" min="12" max="240" value="220" step="2"></div>
+ <div class="field"><label for="t-n1">Birlamchi o‘ram N₁: <b id="t-n1-v">500</b></label><input id="t-n1" type="range" min="50" max="1000" value="500" step="10"></div>
+ <div class="field"><label for="t-n2">Ikkilamchi o‘ram N₂: <b id="t-n2-v">250</b></label><input id="t-n2" type="range" min="50" max="1500" value="250" step="10"></div>
+ <div class="field"><label for="t-load">Ikkilamchi yuklama R (Ω): <b id="t-load-v">20</b></label><input id="t-load" type="range" min="5" max="200" value="20" step="1"></div>
+ </div><div class="item"><div id="t-visual"></div><div class="lab-result" id="t-output"></div><p id="t-formula"></p><div class="lab-controls"><div><span class="small muted">Ikkilamchi tok (ideal)</span><div class="lab-result" id="t-current"></div></div><div><span class="small muted">Transformator turi</span><div class="lab-result" id="t-type"></div></div></div><div class="lab-note" id="t-note"></div></div>
+ <p class="small muted">Ideal transformator modeli: U₂/U₁ = N₂/N₁ va quvvat saqlanishi U₁I₁ ≈ U₂I₂. Faqat o‘zgaruvchan tokda ishlaydi; yo‘qotishlar hisobga olinmagan.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const update=()=>{const U1=+el('t-primary').value,N1=+el('t-n1').value,N2=+el('t-n2').value,R=+el('t-load').value,U2=U1*N2/N1,I2=U2/R,I1=U2*I2/U1;
+ [['t-primary',U1],['t-n1',N1],['t-n2',N2],['t-load',R]].forEach(([id,v])=>el(id+'-v').textContent=v);
+ el('t-output').textContent=`Ikkilamchi kuchlanish U₂ = ${U2.toFixed(2)} V`;
+ el('t-formula').textContent=`U₂/U₁ = N₂/N₁ → U₂ = ${U1} × ${N2}/${N1} = ${U2.toFixed(2)} V`;
+ el('t-current').textContent=`${I2.toFixed(2)} A`;
+ el('t-type').textContent=N2>N1?'Kuchaytiruvchi':N2<N1?'Pasaytiruvchi':'Ajratuvchi (1:1)';
+ el('t-note').textContent=`Ideal hisobda birlamchi tok I₁ ≈ ${I1.toFixed(2)} A. N₂/N₁ nisbatini oshirsangiz, U₂ oshadi; shu bilan birga mavjud quvvat cheklovi sabab ikkilamchi tok o‘zgaradi.`;
+ el('t-visual').innerHTML=`<svg viewBox="0 0 500 150" width="100%" role="img" aria-label="Temir o‘zakdagi birlamchi va ikkilamchi chulg‘amlar"><path d="M155 25 H345 V125 H155 Z M180 45 H320 V105 H180 Z" fill="none" stroke="#9aa8b8" stroke-width="12"/><g fill="none" stroke="#d88a38" stroke-width="5">${Array.from({length:Math.max(3,Math.min(18,Math.round(N1/60)))},(_,i)=>`<path d="M${145+i*3} 42 V108"/>`).join('')}${Array.from({length:Math.max(3,Math.min(18,Math.round(N2/60)))},(_,i)=>`<path d="M${345+i*3} 42 V108"/>`).join('')}</g><g fill="currentColor" font-size="13"><text x="115" y="18">N₁ = ${N1}</text><text x="350" y="18">N₂ = ${N2}</text><text x="250" y="145" text-anchor="middle">Yopiq temir o‘zak</text></g><path d="M70 75 H135 M365 75 H430" stroke="#dc6b54" stroke-width="3" stroke-dasharray="6 4"/></svg>`;
+ };
+ ['t-primary','t-n1','t-n2','t-load'].forEach(id=>el(id).addEventListener('input',update));update();
+ }
+}
+
+
+function renderOptics(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='optics'));
+ area.innerHTML=`<article class="card"><h3>Optika virtual laboratoriyasi</h3><img src="/static/optics_refraction_lab.webp" alt="Suvli kyuvetada lazer nuri sinishini ko‘rsatuvchi fizik laboratoriya tajribasi" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">Tajriba turini tanlang va parametrlarni o‘zgartirib, yorug‘lik yo‘nalishi hamda tasvir hosil bo‘lishini kuzating.</p><div class="field"><label for="o-kind">Optik tajriba</label><select id="o-kind"><option value="refraction">Yorug‘likning sinishi — Snell qonuni</option><option value="prism">Prizmada yorug‘lik dispersiyasi</option><option value="lens">Yig‘uvchi linza va tasvir</option><option value="mirror">Yassi ko‘zguda tasvir</option></select></div><div id="o-controls" class="lab-controls"></div><div class="item"><div id="o-svg" style="overflow-x:auto"></div><div class="lab-result" id="o-result"></div><p id="o-formula"></p><div class="lab-note" id="o-note"></div></div><p class="small muted">Optik chizmalar geometrik optikaning soddalashtirilgan modelidir. Sinish hisobida havo uchun n₁=1,00 qabul qilinadi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const control=(id,label,min,max,value,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${value}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;
+ function draw(){
+  const kind=el('o-kind').value;
+  let controls='',svg='',result='',formula='',note='';
+  if(kind==='refraction'){
+   controls=control('o-angle','Tushish burchagi θ₁ (°)',0,80,45,1)+control('o-index','Muhit sindirish ko‘rsatkichi n₂',1.1,2,1.33,0.01);
+   const a=+el('o-angle').value,n=+el('o-index').value,b=Math.asin(Math.sin(a*Math.PI/180)/n)*180/Math.PI;
+   [['o-angle',a],['o-index',n.toFixed(2)]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   const x=250+Math.sin(a*Math.PI/180)*170,y=175-Math.cos(a*Math.PI/180)*170,rx=250+Math.sin(b*Math.PI/180)*170,ry=175+Math.cos(b*Math.PI/180)*170;
+   svg=`<svg viewBox="0 0 520 360" width="100%" role="img" aria-label="Havodan suvga tushayotgan va sinayotgan lazer nuri"><rect x="20" y="175" width="480" height="165" fill="#1d7eb4" opacity=".22"/><path d="M20 175 H500" stroke="currentColor" stroke-width="2"/><path d="M250 20 V335" stroke="#9aa8b8" stroke-dasharray="6 5" stroke-width="2"/><path d="M${x} ${y} L250 175 L${rx} ${ry}" fill="none" stroke="#ff4545" stroke-width="4"/><circle cx="250" cy="175" r="5" fill="#ffcf55"/><text x="30" y="35" fill="currentColor">Havo n₁=1,00</text><text x="30" y="205" fill="currentColor">Muhit n₂=${n.toFixed(2)}</text><text x="270" y="155" fill="currentColor">θ₁=${a}°</text><text x="270" y="230" fill="currentColor">θ₂=${b.toFixed(1)}°</text><text x="260" y="18" fill="currentColor">Normal</text></svg>`;
+   result=`Sinish burchagi θ₂ = ${b.toFixed(2)}°`;
+   formula=`n₁ sin θ₁ = n₂ sin θ₂; sin θ₂ = sin(${a}°)/${n.toFixed(2)}`;
+   note='Nur optik zichroq muhitga o‘tganda normalga yaqinlashadi. Burchaklar normalga nisbatan o‘lchanadi.';
+  }else if(kind==='prism'){
+   controls=control('o-prism','Prizma sindirish ko‘rsatkichi n',1.2,2,1.5,0.01)+control('o-wave','To‘lqin uzunligi λ (nm)',400,700,550,10);
+   const n=+el('o-prism').value,w=+el('o-wave').value,disp=(700-w)/300;
+   [['o-prism',n.toFixed(2)],['o-wave',w]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   const hue=240-disp*240;
+   svg=`<svg viewBox="0 0 520 300" width="100%" role="img" aria-label="Prizmada oq yorug‘likning ranglarga ajralishi"><path d="M190 45 L340 245 H90 Z" fill="#8ed8ff" fill-opacity=".18" stroke="#8ed8ff" stroke-width="3"/><path d="M20 145 H180" stroke="white" stroke-width="5"/><path d="M180 145 L280 145" stroke="white" stroke-width="4"/><path d="M280 145 L450 70 M280 145 L450 95 M280 145 L450 120 M280 145 L450 145 M280 145 L450 170 M280 145 L450 195 M280 145 L450 220" stroke-width="3" stroke-linecap="round" stroke="${`hsl(${hue},95%,60%)`}"/><text x="20" y="125" fill="currentColor">Oq nur</text><text x="365" y="45" fill="currentColor">Spektr</text></svg>`;
+   result=`Tanlangan to‘lqin uzunligi: ${w} nm`;
+   formula=`Prizmada dispersiya: n = ${n.toFixed(2)}; qisqa to‘lqinlar odatda kuchliroq sinadi.`;
+   note='Dispersiya — sindirish ko‘rsatkichining to‘lqin uzunligiga bog‘liqligi. Chizmada ranglar sxematik ko‘rsatilgan.';
+  }else if(kind==='lens'){
+   controls=control('o-focal','Fokus masofasi f (cm)',5,30,10,1)+control('o-object','Buyum masofasi dₒ (cm)',6,80,30,1);
+   const f=+el('o-focal').value,d=+el('o-object').value,den=1/f-1/d,di=Math.abs(den)<1e-9?Infinity:1/den;
+   [['o-focal',f],['o-object',d]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   svg=`<svg viewBox="0 0 520 300" width="100%" role="img" aria-label="Yig‘uvchi linza, buyum, fokus va tasvir chizmasi"><path d="M260 20 Q220 150 260 280 Q300 150 260 20" fill="#8bd7ff" fill-opacity=".25" stroke="#70c9ff" stroke-width="3"/><path d="M20 150 H500" stroke="currentColor" stroke-width="1.5"/><path d="M${Math.max(25,260-d*3)} 150 v-85 l-12 16 m12 -16 l12 16" stroke="#f7b955" stroke-width="4" fill="none"/><path d="M260 150 L${di>0?Math.min(490,260+Math.abs(di)*3):Math.max(20,260-Math.abs(di)*3)} 150" stroke="#ff5555" stroke-width="2" stroke-dasharray="5 4"/><path d="M230 150 H290" stroke="#70c9ff" stroke-width="3"/><text x="260" y="18" fill="currentColor" text-anchor="middle">Linza</text><text x="260" y="175" fill="currentColor">O</text><text x="${260+f*3}" y="175" fill="currentColor">F</text></svg>`;
+   result=Number.isFinite(di)?`Tasvir masofasi dᵢ = ${di.toFixed(2)} cm`:'Buyum fokusda: tasvir cheksizlikda';
+   formula=Number.isFinite(di)?`1/f = 1/dₒ + 1/dᵢ → 1/${f} = 1/${d} + 1/dᵢ`:`dₒ = f = ${f} cm`;
+   note=di>0?'Haqiqiy tasvir: linzaning qarama-qarshi tomonida hosil bo‘ladi.':'Mavhum tasvir: buyum tomonda hosil bo‘ladi.';
+  }else{
+   controls=control('o-distance','Buyumning ko‘zgudan masofasi d (cm)',5,100,30,1);
+   const d=+el('o-distance').value;el('o-distance-v').textContent=d;
+   svg=`<svg viewBox="0 0 520 260" width="100%" role="img" aria-label="Yassi ko‘zguda buyum va mavhum tasvir"><path d="M260 20 V240" stroke="#a9d9ff" stroke-width="7"/><path d="M260 20 l-12 12 M260 45 l-12 12 M260 70 l-12 12 M260 95 l-12 12 M260 120 l-12 12 M260 145 l-12 12 M260 170 l-12 12 M260 195 l-12 12" stroke="#e2e8f0" stroke-width="2"/><path d="M${260-d*2} 130 v-80 l-12 16 m12 -16 l12 16" stroke="#f6b955" stroke-width="4" fill="none"/><path d="M${260+d*2} 130 v-80 l-12 16 m12 -16 l12 16" stroke="#68bfff" stroke-width="3" stroke-dasharray="5 4" fill="none"/><path d="M${260-d*2} 130 H${260+d*2}" stroke="currentColor" stroke-dasharray="4 5"/><text x="260" y="250" text-anchor="middle" fill="currentColor">Yassi ko‘zgu</text></svg>`;
+   result=`Tasvir masofasi d′ = ${d} cm`;
+   formula=`d′ = d = ${d} cm; kattalashtirish Γ = 1`;
+   note='Yassi ko‘zguda tasvir mavhum, to‘g‘ri va buyum bilan bir xil o‘lchamda bo‘ladi.';
+  }
+  el('o-controls').innerHTML=controls;el('o-svg').innerHTML=svg;el('o-result').textContent=result;el('o-formula').textContent=formula;el('o-note').textContent=note;
+  el('o-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+ }
+ el('o-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderOscillations(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='oscillations'));
+ area.innerHTML=`<article class="card"><h3>Tebranishlar va tovush virtual laboratoriyasi</h3><img src="/static/oscillation_sound_lab.webp" alt="Mayatnik, prujinali yuk, kamerton va tovush o‘lchash uskunalari joylashgan real fizika laboratoriyasi" style="width:100%;max-height:270px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">Tajriba turini tanlang. Parametrlarni o‘zgartiring va tebranish grafigi hamda fizik kattaliklarning o‘zgarishini kuzating.</p><div class="field"><label for="os-kind">Tajriba</label><select id="os-kind"><option value="pendulum">Matematik mayatnik</option><option value="spring">Prujinali mayatnik</option><option value="resonance">Rezonans va kamertonlar</option><option value="sound">Tovush to‘lqinlari</option></select></div><div id="os-controls" class="lab-controls"></div><div class="item"><div id="os-visual" style="overflow-x:auto"></div><div class="lab-result" id="os-result"></div><p id="os-formula"></p><div class="meter"><div id="os-meter"></div></div><div class="lab-note" id="os-note"></div></div><p class="small muted">Simulyatsiyalar ideal yoki soddalashtirilgan fizik modellarga asoslangan; real o‘lchovlarda ishqalanish, so‘nish va muhit sharoitlari natijaga ta’sir qiladi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const ctrl=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ function draw(){
+  const kind=el('os-kind').value;let controls='',svg='',result='',formula='',note='',measure=0;
+  if(kind==='pendulum'){
+   controls=ctrl('os-length','Ip uzunligi l (m)',0.1,2,1,0.05)+ctrl('os-g','Erkin tushish tezlanishi g (m/s²)',1,15,9.81,0.01)+ctrl('os-angle','Boshlang‘ich burchak θ₀ (°)',1,30,10,1);
+   const l=+el('os-length').value,g=+el('os-g').value,a=+el('os-angle').value,T=2*Math.PI*Math.sqrt(l/g),f=1/T;
+   [['os-length',l],['os-g',g.toFixed(2)],['os-angle',a]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   const theta=a*Math.PI/180, x=260+Math.sin(theta)*125,y=35+Math.cos(theta)*125;
+   svg=`<svg viewBox="0 0 520 230" width="100%" role="img" aria-label="Ipga osilgan matematik mayatnik tebranish holati"><path d="M260 15 V35" stroke="currentColor" stroke-width="4"/><path d="M260 35 L${x} ${y}" stroke="#d6dce6" stroke-width="3"/><circle cx="${x}" cy="${y}" r="18" fill="#c6d0dc" stroke="#718096" stroke-width="3"/><path d="M115 35 Q260 210 405 35" fill="none" stroke="#60a5fa" stroke-dasharray="6 5" stroke-width="2"/><path d="M260 35 V185" stroke="#94a3b8" stroke-dasharray="4 5"/><text x="270" y="30" fill="currentColor">Tayanch</text><text x="280" y="190" fill="currentColor">Muvozanat</text></svg>`;
+   result=`Tebranish davri T = ${T.toFixed(3)} s`;
+   formula=`T = 2π√(l/g) = 2π√(${l}/${g.toFixed(2)}); f = 1/T = ${f.toFixed(3)} Hz`;
+   note=`Kichik burchaklar uchun mayatnik davri massaga bog‘liq emas. Chastota ${f.toFixed(2)} Hz.`;
+   measure=Math.min(100,T/4*100);
+  }else if(kind==='spring'){
+   controls=ctrl('os-mass','Yuk massasi m (kg)',0.05,2,0.2,0.05)+ctrl('os-k','Prujina qattiqligi k (N/m)',1,100,40,1)+ctrl('os-amplitude','Amplituda A (cm)',1,15,5,0.5);
+   const m=+el('os-mass').value,k=+el('os-k').value,A=+el('os-amplitude').value,T=2*Math.PI*Math.sqrt(m/k),f=1/T;
+   [['os-mass',m],['os-k',k],['os-amplitude',A]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   const points=Array.from({length:81},(_,i)=>{const x=30+i*5.7,y=110-A*4*Math.cos(i/80*4*Math.PI);return `${x.toFixed(1)},${y.toFixed(1)}`}).join(' ');
+   svg=`<svg viewBox="0 0 520 230" width="100%" role="img" aria-label="Prujinaga osilgan yukning sinusoidal tebranish grafigi"><path d="M30 110 H490 M30 25 V200" stroke="currentColor" opacity=".6"/><polyline points="${points}" fill="none" stroke="#38bdf8" stroke-width="3"/><text x="490" y="130" fill="currentColor">t</text><text x="15" y="22" fill="currentColor">x</text><text x="35" y="215" fill="currentColor">Siljish grafigi</text></svg>`;
+   result=`Tebranish davri T = ${T.toFixed(3)} s`;
+   formula=`T = 2π√(m/k) = 2π√(${m}/${k}) = ${T.toFixed(3)} s; f = ${f.toFixed(2)} Hz`;
+   note='Massa ortsa tebranish davri ortadi; prujina qattiqligi ortsa davr kamayadi. Grafik garmonik tebranishni ifodalaydi.';
+   measure=Math.min(100,T/2*100);
+  }else if(kind==='resonance'){
+   controls=ctrl('os-f1','Birinchi kamerton chastotasi f₁ (Hz)',200,600,440,1)+ctrl('os-f2','Ikkinchi kamerton chastotasi f₂ (Hz)',200,600,440,1)+ctrl('os-damp','So‘nish koeffitsiyenti (shartli)',1,50,8,1);
+   const f1=+el('os-f1').value,f2=+el('os-f2').value,d=+el('os-damp').value,diff=Math.abs(f1-f2),amp=1/(1+Math.pow(diff/d,2));
+   [['os-f1',f1],['os-f2',f2],['os-damp',d]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   svg=`<svg viewBox="0 0 520 220" width="100%" role="img" aria-label="Ikki kamerton tebranish chastotalarini taqqoslash"><path d="M45 180 H485 M45 20 V180" stroke="currentColor"/><path d="M60 90 Q80 20 100 90 T140 90 T180 90 T220 90 T260 90 T300 90 T340 90 T380 90 T420 90 T460 90" fill="none" stroke="#38bdf8" stroke-width="3"/><path d="M60 90 Q80 ${90-70*amp} 100 90 T140 90 T180 90 T220 90 T260 90 T300 90 T340 90 T380 90 T420 90 T460 90" fill="none" stroke="#f59e0b" stroke-width="3" opacity="${0.4+0.6*amp}"/><text x="50" y="205" fill="currentColor">Ko‘k: manba · Sariq: javob tebranishi</text></svg>`;
+   result=`Rezonans amplitudasi: ${(amp*100).toFixed(1)}%`;
+   formula=`Δf = |f₁−f₂| = ${diff} Hz; A/Aₘₐₓ = 1/[1+(Δf/${d})²]`;
+   note=diff===0?'Rezonans: chastotalar teng, javob amplitudasi maksimal.':'Chastotalar yaqinlashganda rezonans kuchayadi; so‘nish real tizimda amplitudani cheklaydi.';
+   measure=amp*100;
+  }else{
+   controls=ctrl('os-freq','Tovush chastotasi f (Hz)',100,2000,1000,10)+`<div class="field"><label for="os-medium">Muhit</label><select id="os-medium"><option value="343">Havo (20°C)</option><option value="1480">Suv</option><option value="5000">Po‘lat (taxminiy)</option></select></div>`;
+   const f=+el('os-freq').value,v=+el('os-medium').value,lambda=v/f;
+   el('os-freq-v').textContent=f;
+   svg=`<svg viewBox="0 0 520 190" width="100%" role="img" aria-label="Tovush to‘lqinining muhitda tarqalishi"><path d="M20 95 H500" stroke="currentColor" opacity=".5"/><path d="${Array.from({length:241},(_,i)=>`${20+i*2},${95-45*Math.sin(i/240*2*Math.PI*5)}`).join(' ')}" fill="none" stroke="#38bdf8" stroke-width="3"/><path d="M70 25 V165 M166 25 V165" stroke="#f59e0b" stroke-dasharray="4 4"/><path d="M70 35 H166 M70 30 L70 40 M166 30 L166 40" stroke="#f59e0b" stroke-width="2"/><text x="118" y="20" fill="currentColor" text-anchor="middle">λ</text></svg>`;
+   result=`To‘lqin uzunligi λ = ${lambda.toFixed(3)} m`;
+   formula=`λ = v/f = ${v}/${f} = ${lambda.toFixed(3)} m; T = 1/f = ${(1/f).toFixed(5)} s`;
+   note='Bir xil muhitda chastota ortsa, to‘lqin uzunligi kamayadi. Tovush tarqalishi uchun moddiy muhit zarur.';
+   measure=Math.min(100,lambda*100);
+  }
+  el('os-controls').innerHTML=controls;el('os-visual').innerHTML=svg;el('os-result').textContent=result;el('os-formula').textContent=formula;el('os-meter').style.width=measure+'%';el('os-note').textContent=note;
+  el('os-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  const medium=el('os-medium');if(medium)medium.addEventListener('change',draw);
+ }
+ el('os-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderAtomic(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='atomic'));
+ area.innerHTML=`<article class="card"><h3>Atom fizikasi va radioaktivlik virtual laboratoriyasi</h3><img src="/static/atom_radioactivity_lab.webp" alt="Atom modeli, radioaktivlikni o‘rganuvchi asboblar va himoya materiallari tasvirlangan fizika laboratoriyasi" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">Atom tarkibi, izotoplar, radioaktiv yemirilish va nurlanishning susayishini xavfsiz, soddalashtirilgan nazariy modellar orqali o‘rganing.</p><div class="field"><label for="a-kind">Tajriba</label><select id="a-kind"><option value="atom">Atom tuzilishi</option><option value="isotope">Izotoplar</option><option value="decay">Yarim yemirilish davri</option><option value="shield">Nurlanishning susayishi — nazariy model</option></select></div><div id="a-controls" class="lab-controls"></div><div class="item"><div id="a-visual" style="overflow-x:auto"></div><div class="lab-result" id="a-result"></div><p id="a-formula"></p><div class="meter"><div id="a-meter"></div></div><div class="lab-note" id="a-note"></div></div><p class="small muted">Bu simulyatsiyalar faqat ta’limiy matematik modellar. Ular haqiqiy radioaktiv manbani o‘lchamaydi va real radiatsion xavfsizlik bahosini bermaydi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const ctrl=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ function draw(){
+  const kind=el('a-kind').value;let controls='',svg='',result='',formula='',note='',meter=0;
+  if(kind==='atom'){
+   controls=`<div class="field"><label for="a-element">Element</label><select id="a-element"><option value="1">Vodorod (H)</option><option value="2">Geliy (He)</option><option value="6" selected>Uglerod (C)</option><option value="8">Kislorod (O)</option><option value="11">Natriy (Na)</option><option value="13">Alyuminiy (Al)</option><option value="26">Temir (Fe)</option></select></div>`+ctrl('a-neutrons','Neytronlar soni N',0,30,6,1);
+   const Z=+el('a-element').value,N=+el('a-neutrons').value,elements={1:'H',2:'He',6:'C',8:'O',11:'Na',13:'Al',26:'Fe'},name=elements[Z],A=Z+N;
+   el('a-neutrons-v').textContent=N;
+   const electrons=Math.min(Z,18),nodes=Array.from({length:electrons},(_,i)=>{const shell=i<2?0:i<10?1:2,per=shell===0?2:shell===1?8:8,idx=shell===0?i:shell===1?i-2:i-10,ang=idx/per*2*Math.PI+(shell*0.4),r=45+shell*35;return `<circle cx="${210+Math.cos(ang)*r}" cy="${115+Math.sin(ang)*r}" r="5" fill="#38bdf8"/>`}).join('');
+   svg=`<svg viewBox="0 0 430 250" width="100%" role="img" aria-label="${name} atomining soddalashtirilgan qobiq modeli"><ellipse cx="210" cy="115" rx="45" ry="45" fill="none" stroke="#eab308" stroke-width="2"/><ellipse cx="210" cy="115" rx="80" ry="80" fill="none" stroke="#eab308" stroke-width="2" opacity=".7"/><ellipse cx="210" cy="115" rx="115" ry="115" fill="none" stroke="#eab308" stroke-width="2" opacity=".4"/><circle cx="210" cy="115" r="24" fill="#ef4444" opacity=".9"/><text x="210" y="120" fill="white" text-anchor="middle" font-size="13">Yadro</text>${nodes}<text x="350" y="35" fill="currentColor">${name}</text></svg>`;
+   result=`${name}: Z=${Z}, A=${A}; protonlar=${Z}, neytronlar=${N}, elektronlar=${Z}`;
+   formula=`A = Z + N = ${Z} + ${N} = ${A}; neytral atomda e = p = Z`;
+   note='Rasm — Bohr modelining soddalashtirilgan ko‘rinishi. Elektronlar aniq trayektoriya bo‘ylab aylanmaydi; zamonaviy modelda elektron buluti bilan tavsiflanadi.';
+   meter=Math.min(100,Z/30*100);
+  }else if(kind==='isotope'){
+   controls=`<div class="field"><label for="a-isotope">Izotop</label><select id="a-isotope"><option value="12">Uglerod-12</option><option value="13">Uglerod-13</option><option value="14">Uglerod-14</option><option value="16">Kislorod-16</option><option value="18">Kislorod-18</option></select></div>`;
+   const A=+el('a-isotope').value,Z=A<16?6:8,N=A-Z,sym=Z===6?'C':'O';
+   svg=`<svg viewBox="0 0 430 220" width="100%" role="img" aria-label="${sym}-${A} izotop yadrosi: proton va neytronlar"><circle cx="215" cy="105" r="75" fill="#172b46" stroke="#60a5fa" stroke-width="2"/>${Array.from({length:Z},(_,i)=>`<circle cx="${155+(i%4)*35}" cy="${75+Math.floor(i/4)*40}" r="13" fill="#ef4444"/>`).join('')}${Array.from({length:N},(_,i)=>`<circle cx="${155+(i%4)*35}" cy="${95+Math.floor(i/4)*40}" r="13" fill="#3b82f6"/>`).join('')}<text x="215" y="205" fill="currentColor" text-anchor="middle">${Z} proton · ${N} neytron</text></svg>`;
+   result=`${sym}-${A}: ${Z} proton, ${N} neytron`;
+   formula=`A = Z + N = ${Z} + ${N} = ${A}`;
+   note='Izotoplar — protonlar soni bir xil, neytronlar soni turlicha bo‘lgan bir element atomlari.';
+   meter=N/20*100;
+  }else if(kind==='decay'){
+   controls=ctrl('a-n0','Boshlang‘ich yadrolar soni N₀',100,10000,1000,100)+ctrl('a-half','Yarim yemirilish davri T½ (min)',1,60,10,1)+ctrl('a-time','O‘tgan vaqt t (min)',0,300,30,1);
+   const n0=+el('a-n0').value,h=+el('a-half').value,t=+el('a-time').value,n=n0*Math.pow(.5,t/h);
+   [['a-n0',n0],['a-half',h],['a-time',t]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   const pts=Array.from({length:51},(_,i)=>{const x=35+i*7.2,y=185-150*Math.pow(.5,(i*5)/h);return `${x.toFixed(1)},${y.toFixed(1)}`}).join(' ');
+   svg=`<svg viewBox="0 0 430 220" width="100%" role="img" aria-label="Radioaktiv yemirilishning eksponensial grafigi"><path d="M35 20 V185 H400" stroke="currentColor" fill="none"/><polyline points="${pts}" stroke="#f59e0b" stroke-width="3" fill="none"/><circle cx="${35+t/5*7.2}" cy="${185-150*Math.pow(.5,t/h)}" r="5" fill="#38bdf8"/><text x="210" y="215" fill="currentColor" text-anchor="middle">Vaqt (min)</text><text x="40" y="15" fill="currentColor">N</text></svg>`;
+   result=`Qolgan yadrolar soni N ≈ ${n.toFixed(1)}`;
+   formula=`N = N₀ · (1/2)^(t/T½) = ${n0} · (1/2)^(${t}/${h})`;
+   note=`${t} minutda boshlang‘ich yadrolarning ${(100*n/n0).toFixed(1)}% qismi qoladi. Yemirilish tasodifiy jarayon, formula ko‘p yadrolar uchun statistik modeldir.`;
+   meter=100*n/n0;
+  }else{
+   controls=`<div class="field"><label for="a-material">Shartli ekran materiali</label><select id="a-material"><option value="0.03">Yupqa qatlam — kuchsiz susayish</option><option value="0.12">O‘rta zichlikdagi qatlam</option><option value="0.3">Zich qatlam — kuchliroq susayish</option></select></div>`+ctrl('a-thick','Nisbiy qalinlik (shartli birlik)',0,20,5,1);
+   const mu=+el('a-material').value,x=+el('a-thick').value,ratio=Math.exp(-mu*x);
+   el('a-thick-v').textContent=x;
+   svg=`<svg viewBox="0 0 430 170" width="100%" role="img" aria-label="Ekran qatlamidan o‘tayotgan nurlanishning soddalashtirilgan susayish chizmasi"><path d="M30 85 H390" stroke="#f59e0b" stroke-width="4" stroke-dasharray="8 5"/><rect x="190" y="25" width="${Math.max(8,x*5)}" height="120" fill="#94a3b8" opacity=".7"/><path d="M30 60 L175 60 M${200+x*5} 110 H390" stroke="#38bdf8" stroke-width="3"/><text x="35" y="35" fill="currentColor">Kirish</text><text x="280" y="145" fill="currentColor">Chiqish</text></svg>`;
+   result=`Nisbiy o‘tish ulushi: ${(ratio*100).toFixed(1)}%`;
+   formula=`I/I₀ = e^(−μx) = e^(−${mu}×${x})`;
+   note='Bu faqat eksponensial susayishning shartli matematik namoyishi. Materiallar uchun haqiqiy koeffitsiyentlar nurlanish turi va energiyasiga bog‘liq; bu natija himoya vositasini tanlash uchun ishlatilmaydi.';
+   meter=ratio*100;
+  }
+  el('a-controls').innerHTML=controls;el('a-visual').innerHTML=svg;el('a-result').textContent=result;el('a-formula').textContent=formula;el('a-note').textContent=note;el('a-meter').style.width=Math.max(0,Math.min(100,meter))+'%';
+  el('a-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  el('a-controls').querySelectorAll('select').forEach(i=>i.addEventListener('change',draw));
+ }
+ el('a-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderNuclear(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='nuclear'));
+ area.innerHTML=`<article class="card"><h3>Yadro fizikasi — massa defekti va bog‘lanish energiyasi</h3><img src="/static/nuclear_binding_lab.webp" alt="Proton va neytron yadro modeli, massa defekti va E=mc² yozuvli fizika laboratoriyasi" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">Yadro tarkibi, massa defekti va energiya orasidagi bog‘lanishni xavfsiz matematik modellar orqali o‘rganing.</p><div class="field"><label for="n-kind">Tajriba</label><select id="n-kind"><option value="binding">Massa defekti va bog‘lanish energiyasi</option><option value="einstein">Eynshteyn formulasi E = mc²</option><option value="pernucleon">Solishtirma bog‘lanish energiyasi</option><option value="balance">Massa farqi va energiya balansi</option></select></div><div id="n-controls" class="lab-controls"></div><div class="item"><div id="n-visual" style="overflow-x:auto"></div><div class="lab-result" id="n-result"></div><p id="n-formula"></p><div class="meter"><div id="n-meter"></div></div><div class="lab-note" id="n-note"></div></div><p class="small muted">Bu bo‘lim nazariy ta’limiy hisob-kitoblar uchundir. U yadro reaksiyalarini amalga oshirish, radioaktiv moddalar bilan ishlash yoki qurilma yasash bo‘yicha ko‘rsatma bermaydi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const ctrl=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ const presets={he4:{name:'Geliy-4',Z:2,N:2,m:4.002603},c12:{name:'Uglerod-12',Z:6,N:6,m:12.000000},o16:{name:'Kislorod-16',Z:8,N:8,m:15.994915}};
+ function draw(){
+  const kind=el('n-kind').value;let controls='',svg='',result='',formula='',note='',meter=0;
+  if(kind==='binding'||kind==='pernucleon'){
+   controls=`<div class="field"><label for="n-nucleus">Yadro</label><select id="n-nucleus"><option value="he4">Geliy-4</option><option value="c12">Uglerod-12</option><option value="o16">Kislorod-16</option></select></div>`;
+   const p=presets[el('n-nucleus').value],mh=1.007825,mn=1.008665,dm=p.Z*mh+p.N*mn-p.m,be=dm*931.494,per=be/(p.Z+p.N);
+   svg=`<svg viewBox="0 0 440 190" width="100%" role="img" aria-label="${p.name} yadrosidagi proton va neytronlar modeli"><circle cx="220" cy="90" r="72" fill="#172b46" stroke="#60a5fa" stroke-width="2"/>${Array.from({length:p.Z},(_,i)=>`<circle cx="${165+(i%4)*35}" cy="${65+Math.floor(i/4)*38}" r="13" fill="#ef4444"/>`).join('')}${Array.from({length:p.N},(_,i)=>`<circle cx="${165+(i%4)*35}" cy="${85+Math.floor(i/4)*38}" r="13" fill="#3b82f6"/>`).join('')}<text x="220" y="180" text-anchor="middle" fill="currentColor">${p.Z} proton · ${p.N} neytron</text></svg>`;
+   result=kind==='binding'?`Bog‘lanish energiyasi: ${be.toFixed(3)} MeV`:`Solishtirma bog‘lanish energiyasi: ${per.toFixed(3)} MeV/nuklon`;
+   formula=`Δm = ZmH + Nmn − myadro = ${dm.toFixed(6)} u; Eᵦ = Δm × 931.494 = ${be.toFixed(3)} MeV`;
+   note=`${p.name}: Z=${p.Z}, N=${p.N}, A=${p.Z+p.N}. Bog‘lanish energiyasi yadroni alohida nuklonlarga ajratish uchun zarur energiya miqdorini ifodalaydi.`;
+   meter=Math.min(100,per/10*100);
+  }else if(kind==='einstein'){
+   controls=ctrl('n-mass','Massa m (kg) × 10⁻²⁷',0.1,100,1,0.1);
+   const m=+el('n-mass').value*1e-27,c=299792458,E=m*c*c;
+   el('n-mass-v').textContent=(m/1e-27).toFixed(1);
+   svg=`<svg viewBox="0 0 440 160" width="100%" role="img" aria-label="Massa va energiya ekvivalentligi tasviri"><circle cx="105" cy="75" r="42" fill="#3b82f6" opacity=".8"/><text x="105" y="82" text-anchor="middle" fill="white" font-size="22">m</text><path d="M165 75 H265 M250 60 L265 75 L250 90" stroke="#eab308" stroke-width="4" fill="none"/><circle cx="330" cy="75" r="42" fill="#eab308" opacity=".8"/><text x="330" y="82" text-anchor="middle" fill="#172033" font-size="22">E</text><text x="220" y="140" text-anchor="middle" fill="currentColor">E = mc²</text></svg>`;
+   result=`Energiya ekvivalenti E = ${E.toExponential(4)} J`;
+   formula=`E = mc² = ${m.toExponential(3)} × (299 792 458)²`;
+   note='Massa va energiya o‘zaro ekvivalent. Hisoblangan qiymat berilgan massaning to‘liq energiya ekvivalentidir; u amalda ajratib olish mumkin bo‘lgan energiya degani emas.';
+   meter=Math.min(100,E/1e-9*100);
+  }else{
+   controls=ctrl('n-before','Boshlang‘ich umumiy massa (u)',1,20,10,0.001)+ctrl('n-after','Yakuniy umumiy massa (u)',1,20,9.99,0.001);
+   const a=+el('n-before').value,b=+el('n-after').value,dm=a-b,Q=dm*931.494;
+   [['n-before',a.toFixed(3)],['n-after',b.toFixed(3)]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   svg=`<svg viewBox="0 0 440 150" width="100%" role="img" aria-label="Boshlang‘ich va yakuniy massa qiymatlarini taqqoslash"><rect x="45" y="30" width="${Math.max(2,a/20*150)}" height="28" rx="5" fill="#3b82f6"/><rect x="45" y="85" width="${Math.max(2,b/20*150)}" height="28" rx="5" fill="#22c55e"/><text x="210" y="50" fill="currentColor">Boshlang‘ich: ${a.toFixed(3)} u</text><text x="210" y="105" fill="currentColor">Yakuniy: ${b.toFixed(3)} u</text></svg>`;
+   result=`Massa farqiga mos energiya Q = ${Q.toFixed(3)} MeV`;
+   formula=`Q = (m₍oldin₎ − m₍keyin₎)c² = (${a.toFixed(3)} − ${b.toFixed(3)}) × 931.494 MeV`;
+   note=dm>0?'Yakuniy massa kichik: farq energiya ekvivalentiga mos keladi.':'Yakuniy massa katta: modelda energiya yutilishi talab etiladi.';
+   meter=Math.min(100,Math.abs(Q)/100*100);
+  }
+  el('n-controls').innerHTML=controls;el('n-visual').innerHTML=svg;el('n-result').textContent=result;el('n-formula').textContent=formula;el('n-note').textContent=note;el('n-meter').style.width=Math.max(0,Math.min(100,meter))+'%';
+  el('n-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  el('n-controls').querySelectorAll('select').forEach(i=>i.addEventListener('change',draw));
+ }
+ el('n-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderEMWaves(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='emwaves'));
+ area.innerHTML=`<article class="card"><h3>Elektromagnit to‘lqinlar va spektr virtual laboratoriyasi</h3><img src="/static/em_spectrum_lab.webp" alt="Elektromagnit spektr, to‘lqin generatori va hayotiy qo‘llanishlar tasvirlangan fizika laboratoriyasi" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">Elektromagnit to‘lqinlarning chastotasi, to‘lqin uzunligi, tarqalish tezligi va spektrdagi o‘rnini o‘rganing.</p><div class="field"><label for="e-kind">Tajriba</label><select id="e-kind"><option value="wave">To‘lqin parametrlari</option><option value="spectrum">Elektromagnit spektr</option><option value="medium">Muhitda tarqalish</option><option value="energy">Foton energiyasi</option></select></div><div id="e-controls" class="lab-controls"></div><div class="item"><div id="e-visual" style="overflow-x:auto"></div><div class="lab-result" id="e-result"></div><p id="e-formula"></p><div class="meter"><div id="e-meter"></div></div><div class="lab-note" id="e-note"></div></div><p class="small muted">Elektromagnit to‘lqinlar ionlashtiruvchi va ionlashtirmaydigan diapazonlarni o‘z ichiga oladi. Simulyatsiya nazariy ta’lim uchun; u tibbiy yoki radiatsion xavfsizlik bo‘yicha maslahat bermaydi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const ctrl=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ const c=299792458,h=6.62607015e-34;
+ function draw(){
+  const kind=el('e-kind').value;let controls='',svg='',result='',formula='',note='',meter=0;
+  if(kind==='wave'){
+   controls=ctrl('e-freq','Chastota f (MHz)',1,1000,100,1);
+   const f=+el('e-freq').value*1e6,lambda=c/f;
+   el('e-freq-v').textContent=(f/1e6).toFixed(0);
+   const pts=Array.from({length:121},(_,i)=>`${20+i*3.2},${85-45*Math.sin(i/120*2*Math.PI*4)}`).join(' ');
+   svg=`<svg viewBox="0 0 430 170" width="100%" role="img" aria-label="Elektromagnit to‘lqinning sinusoidal grafigi"><path d="M20 85 H410" stroke="currentColor" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="3"/><text x="210" y="155" fill="currentColor" text-anchor="middle">Fazoda tarqalish</text></svg>`;
+   result=`To‘lqin uzunligi λ = ${lambda.toFixed(3)} m`;
+   formula=`λ = c/f = ${c.toExponential(3)} / ${f.toExponential(3)} = ${lambda.toFixed(3)} m`;
+   note='Vakuumda elektromagnit to‘lqin tezligi c ≈ 3×10⁸ m/s. Chastota ortsa, to‘lqin uzunligi kamayadi.';
+   meter=Math.min(100,Math.log10(f)/9*100);
+  }else if(kind==='spectrum'){
+   controls=`<div class="field"><label for="e-band">Spektr diapazoni</label><select id="e-band"><option value="radio">Radio to‘lqinlar</option><option value="micro">Mikroto‘lqinlar</option><option value="infra">Infraqizil</option><option value="visible" selected>Ko‘rinadigan yorug‘lik</option><option value="uv">Ultrabinafsha</option><option value="xray">Rentgen</option><option value="gamma">Gamma</option></select></div>`+ctrl('e-wavelength','To‘lqin uzunligi λ (nm, log ko‘lam)',1,1000000000,550,1);
+   const bands={radio:['Radio to‘lqinlar','1 m dan katta'],micro:['Mikroto‘lqinlar','1 mm – 1 m'],infra:['Infraqizil','700 nm – 1 mm'],visible:['Ko‘rinadigan yorug‘lik','380–700 nm'],uv:['Ultrabinafsha','10–380 nm'],xray:['Rentgen','0.01–10 nm'],gamma:['Gamma','0.01 nm dan kichik']};
+   const b=el('e-band').value,wl=+el('e-wavelength').value;
+   el('e-wavelength-v').textContent=wl.toLocaleString('uz-UZ');
+   const f=c/(wl*1e-9);
+   const colors={radio:'#64748b',micro:'#3b82f6',infra:'#ef4444',visible:'#22c55e',uv:'#a855f7',xray:'#e5e7eb',gamma:'#facc15'};
+   svg=`<svg viewBox="0 0 430 150" width="100%" role="img" aria-label="Elektromagnit spektrdagi tanlangan diapazon"><rect x="20" y="55" width="390" height="35" rx="8" fill="url(#emg)"/><defs><linearGradient id="emg"><stop stop-color="#475569"/><stop offset=".2" stop-color="#ef4444"/><stop offset=".4" stop-color="#eab308"/><stop offset=".55" stop-color="#22c55e"/><stop offset=".7" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect x="${25+['radio','micro','infra','visible','uv','xray','gamma'].indexOf(b)*54}" y="45" width="48" height="55" rx="5" fill="${colors[b]}" fill-opacity=".35" stroke="${colors[b]}" stroke-width="3"/><text x="215" y="30" text-anchor="middle" fill="currentColor">${bands[b][0]}</text><text x="215" y="125" text-anchor="middle" fill="currentColor">${bands[b][1]}</text></svg>`;
+   result=`f = ${f.toExponential(3)} Hz`;
+   formula=`f = c/λ; λ = ${wl} nm = ${(wl*1e-9).toExponential(3)} m`;
+   note='Spektr chegaralari taxminiy va tasniflash manbasiga qarab biroz farq qilishi mumkin. Diapazon tanlovi bilan λ qiymatini ham solishtiring.';
+   meter=(7-['radio','micro','infra','visible','uv','xray','gamma'].indexOf(b))/7*100;
+   el('e-band').addEventListener('change',draw);
+  }else if(kind==='medium'){
+   controls=`<div class="field"><label for="e-medium">Muhit</label><select id="e-medium"><option value="1">Vakuum / havo (n≈1)</option><option value="1.33">Suv (n≈1,33)</option><option value="1.5">Shisha (n≈1,50)</option><option value="2.4">Olmos (n≈2,40)</option></select></div>`+ctrl('e-vac','Vakuumdagi chastota f (MHz)',1,1000,100,1);
+   const n=+el('e-medium').value,f=+el('e-vac').value*1e6,v=c/n,lambda=v/f;
+   el('e-vac-v').textContent=f/1e6;
+   svg=`<svg viewBox="0 0 430 160" width="100%" role="img" aria-label="Elektromagnit to‘lqinning ikki muhit chegarasidan o‘tishi"><rect x="10" y="85" width="410" height="65" fill="#38bdf8" opacity=".15"/><path d="M10 85 H420" stroke="currentColor"/><path d="${Array.from({length:100},(_,i)=>`${15+i*4},${40-18*Math.sin(i/100*2*Math.PI*7)}`).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.5"/><path d="${Array.from({length:100},(_,i)=>`${15+i*4},${115-18*Math.sin(i/100*2*Math.PI*7)}`).join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2.5"/><text x="20" y="20" fill="currentColor">Havo</text><text x="20" y="145" fill="currentColor">Tanlangan muhit</text></svg>`;
+   result=`Muhitdagi tezlik v = ${(v/1e8).toFixed(3)} × 10⁸ m/s`;
+   formula=`v = c/n = ${c.toExponential(3)}/${n} = ${v.toExponential(3)} m/s; λ = v/f = ${lambda.toFixed(3)} m`;
+   note='Chegaradan o‘tganda chastota o‘zgarmaydi; tezlik va to‘lqin uzunligi o‘zgaradi. Bu modelda muhit shaffof va dispersiyasiz deb qaraladi.';
+   meter=100/n/2.4;
+   el('e-medium').addEventListener('change',draw);
+  }else{
+   controls=ctrl('e-photon','To‘lqin uzunligi λ (nm)',1,1000,500,1);
+   const wl=+el('e-photon').value*1e-9,E=h*c/wl,ev=E/1.602176634e-19;
+   el('e-photon-v').textContent=+el('e-photon').value;
+   svg=`<svg viewBox="0 0 430 150" width="100%" role="img" aria-label="Foton energiyasi to‘lqin uzunligiga teskari proporsional"><path d="M35 120 H400 M35 20 V120" stroke="currentColor"/><path d="M45 25 Q130 60 210 85 T390 112" stroke="#a855f7" fill="none" stroke-width="4"/><text x="220" y="145" fill="currentColor" text-anchor="middle">To‘lqin uzunligi λ</text><text x="45" y="16" fill="currentColor">E</text></svg>`;
+   result=`Foton energiyasi E = ${ev.toFixed(4)} eV`;
+   formula=`E = hc/λ = ${E.toExponential(4)} J = ${ev.toFixed(4)} eV`;
+   note='To‘lqin uzunligi kichraygan sari foton energiyasi ortadi. Yuqori energiyali ultrabinafsha, rentgen va gamma nurlari ionlashtiruvchi bo‘lishi mumkin.';
+   meter=Math.min(100,ev/10000*100);
+  }
+  el('e-controls').innerHTML=controls;el('e-visual').innerHTML=svg;el('e-result').textContent=result;el('e-formula').textContent=formula;el('e-note').textContent=note;el('e-meter').style.width=Math.max(0,Math.min(100,meter))+'%';
+  el('e-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  el('e-controls').querySelectorAll('select').forEach(i=>i.addEventListener('change',draw));
+ }
+ el('e-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderFields(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='fields'));
+ area.innerHTML=`<article class="card"><h3>Elektr va magnit maydoni — virtual laboratoriya</h3><img src="/static/electric_magnetic_lab.webp" alt="Elektr zaryadlari, kondensator va g‘altakli magnit maydoni tajribalari aks etgan laboratoriya" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">Kulon qonuni, elektr maydoni, kondensator sig‘imi va solenoid magnit maydonini ideal matematik modellar yordamida o‘rganing.</p><div class="field"><label for="f-kind">Tajriba</label><select id="f-kind"><option value="coulomb">Kulon qonuni</option><option value="field">Nuqtaviy zaryad elektr maydoni</option><option value="capacitor">Yassi kondensator</option><option value="solenoid">Solenoid magnit maydoni</option></select></div><div id="f-controls" class="lab-controls"></div><div class="item"><div id="f-visual" style="overflow-x:auto"></div><div class="lab-result" id="f-result"></div><p id="f-formula"></p><div class="meter"><div id="f-meter"></div></div><div class="lab-note" id="f-note"></div></div><p class="small muted">Ideal modellar: nuqtaviy zaryadlar va chekka effektlari e’tiborga olinmagan kondensator/uzun solenoid yaqinlashuvi. Simulyatsiya real yuqori kuchlanishli tajriba uchun yo‘riqnoma emas.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const ctrl=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ const k=8.9875517923e9,eps0=8.8541878128e-12,mu0=4*Math.PI*1e-7;
+ function draw(){
+  const kind=el('f-kind').value;let controls='',svg='',result='',formula='',note='',meter=0;
+  if(kind==='coulomb'){
+   controls=ctrl('f-q1','Birinchi zaryad q₁ (μC)',-10,10,2,0.5)+ctrl('f-q2','Ikkinchi zaryad q₂ (μC)',-10,10,-3,0.5)+ctrl('f-r','Masofa r (cm)',2,50,10,1);
+   const q1=+el('f-q1').value*1e-6,q2=+el('f-q2').value*1e-6,r=+el('f-r').value/100,F=k*Math.abs(q1*q2)/(r*r),same=q1*q2>0;
+   [['f-q1',q1*1e6],['f-q2',q2*1e6],['f-r',r*100]].forEach(([id,v])=>el(id+'-v').textContent=v.toFixed(1));
+   svg=`<svg viewBox="0 0 440 180" width="100%" role="img" aria-label="Ikki nuqtaviy elektr zaryadining o‘zaro ta’siri"><path d="M75 90 H365" stroke="currentColor" opacity=".35" stroke-dasharray="5 5"/><circle cx="110" cy="90" r="28" fill="${q1>=0?'#dc4545':'#3976d5'}"/><circle cx="330" cy="90" r="28" fill="${q2>=0?'#dc4545':'#3976d5'}"/><text x="110" y="98" text-anchor="middle" fill="white" font-size="24">${q1>=0?'+':'−'}</text><text x="330" y="98" text-anchor="middle" fill="white" font-size="24">${q2>=0?'+':'−'}</text><path d="M145 45 H295 M285 38 L295 45 L285 52" stroke="#eab308" stroke-width="3" fill="none"/><text x="220" y="30" text-anchor="middle" fill="currentColor">r = ${(r*100).toFixed(1)} cm</text><text x="220" y="145" text-anchor="middle" fill="currentColor">${same?'Bir xil ishora — itarish':'Qarama-qarshi ishora — tortish'}</text></svg>`;
+   result=`Kuch moduli F = ${F.toFixed(3)} N — ${same?'itarish':'tortish'}`;
+   formula=`F = k|q₁q₂|/r² = ${F.toFixed(3)} N`;
+   note='Zaryadlar ishorasi kuch yo‘nalishini belgilaydi: bir xil ishoralar itaradi, qarama-qarshi ishoralar tortadi.';
+   meter=Math.min(100,F/100*100);
+  }else if(kind==='field'){
+   controls=ctrl('f-charge','Zaryad q (μC)',-10,10,2,0.5)+ctrl('f-distance','Masofa r (cm)',2,100,20,1);
+   const q=+el('f-charge').value*1e-6,r=+el('f-distance').value/100,E=k*Math.abs(q)/(r*r);
+   el('f-charge-v').textContent=(q*1e6).toFixed(1);el('f-distance-v').textContent=(r*100).toFixed(0);
+   svg=`<svg viewBox="0 0 440 190" width="100%" role="img" aria-label="Nuqtaviy zaryad atrofidagi elektr maydoni chiziqlari"><circle cx="220" cy="95" r="25" fill="${q>=0?'#dc4545':'#3976d5'}"/><text x="220" y="103" fill="white" text-anchor="middle" font-size="23">${q>=0?'+':'−'}</text>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,x1=220+Math.cos(a)*35,y1=95+Math.sin(a)*35,x2=220+Math.cos(a)*85,y2=95+Math.sin(a)*85;return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#eab308" stroke-width="2" marker-end="url(#efarr)"/>`}).join('')}<defs><marker id="efarr" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#eab308"/></marker></defs><text x="220" y="180" fill="currentColor" text-anchor="middle">Maydon chiziqlari sxematik</text></svg>`;
+   result=`Elektr maydon kuchlanganligi E = ${E.toExponential(3)} N/C`;
+   formula=`E = k|q|/r² = ${E.toExponential(3)} N/C`;
+   note='Musbat zaryad uchun maydon yo‘nalishi tashqariga, manfiy zaryad uchun zaryad tomon yo‘naladi. Chiziqlar soni va shakli sxematik.';
+   meter=Math.min(100,Math.log10(E+1)/12*100);
+  }else if(kind==='capacitor'){
+   controls=ctrl('f-area','Plastina yuzi S (cm²)',10,500,100,10)+ctrl('f-gap','Plastinalar oralig‘i d (mm)',0.5,10,2,0.5)+ctrl('f-voltage','Kuchlanish U (V)',1,500,100,1)+`<div class="field"><label for="f-dielectric">Dielektrik</label><select id="f-dielectric"><option value="1">Havo (1,0)</option><option value="2.1">Teflon (2,1)</option><option value="3.9">Shisha/keramika (taxminiy 3,9)</option><option value="5">Mika (taxminiy 5,0)</option></select></div>`;
+   const S=+el('f-area').value*1e-4,d=+el('f-gap').value*1e-3,U=+el('f-voltage').value,er=+el('f-dielectric').value,C=eps0*er*S/d,Q=C*U,W=.5*C*U*U;
+   [['f-area',S*1e4],['f-gap',d*1e3],['f-voltage',U]].forEach(([id,v])=>el(id+'-v').textContent=v);
+   svg=`<svg viewBox="0 0 440 180" width="100%" role="img" aria-label="Dielektrik qatlamli yassi kondensator"><rect x="145" y="25" width="18" height="125" rx="3" fill="#94a3b8"/><rect x="277" y="25" width="18" height="125" rx="3" fill="#94a3b8"/><rect x="163" y="35" width="114" height="105" fill="#38bdf8" opacity=".12"/><path d="M170 55 H270 M170 85 H270 M170 115 H270" stroke="#eab308" stroke-width="2" stroke-dasharray="5 4"/><text x="220" y="18" text-anchor="middle" fill="currentColor">d = ${(d*1e3).toFixed(1)} mm</text><text x="220" y="170" text-anchor="middle" fill="currentColor">Parallel plastinalar</text></svg>`;
+   result=`Sig‘im C = ${(C*1e9).toFixed(3)} nF`;
+   formula=`C = ε₀εᵣS/d; Q = CU = ${(Q*1e6).toFixed(3)} μC; W = ½CU² = ${(W*1e3).toFixed(3)} mJ`;
+   note='Plastinalar orasidagi maydon bir jinsli deb olingan; chekka effektlari hisobga olinmagan.';
+   meter=Math.min(100,C*1e9/100*100);
+   el('f-dielectric').addEventListener('change',draw);
+  }else{
+   controls=ctrl('f-turns','O‘ramlar soni N',50,2000,500,50)+ctrl('f-length','G‘altak uzunligi l (cm)',2,100,20,1)+ctrl('f-current','Tok I (A)',0.1,5,2,0.1)+`<div class="field"><label for="f-core">O‘zak</label><select id="f-core"><option value="1">Havo (μᵣ≈1)</option><option value="100">Ferrit (shartli μᵣ=100)</option><option value="500">Temir (shartli μᵣ=500)</option></select></div>`;
+   const N=+el('f-turns').value,l=+el('f-length').value/100,I=+el('f-current').value,mur=+el('f-core').value,B=mu0*mur*N*I/l;
+   [['f-turns',N],['f-length',l*100],['f-current',I]].forEach(([id,v])=>el(id+'-v').textContent=Number(v).toFixed(1));
+   svg=`<svg viewBox="0 0 440 180" width="100%" role="img" aria-label="Tok o‘tayotgan solenoid va magnit maydoni"><rect x="100" y="55" width="240" height="70" rx="8" fill="#b87333" fill-opacity=".15" stroke="#b87333" stroke-width="2"/>${Array.from({length:19},(_,i)=>`<path d="M${105+i*13} 48 Q${95+i*13} 90 ${105+i*13} 132" fill="none" stroke="#d97706" stroke-width="4"/>`).join('')}<path d="M115 90 H325 M315 82 L325 90 L315 98" stroke="#38bdf8" stroke-width="3" fill="none"/><text x="220" y="25" text-anchor="middle" fill="currentColor">B — ichki magnit maydon</text><text x="220" y="160" text-anchor="middle" fill="currentColor">N=${N} · I=${I.toFixed(1)} A</text></svg>`;
+   result=`Magnit induksiya B = ${(B*1000).toFixed(3)} mT`;
+   formula=`B = μ₀μᵣ(N/l)I = ${(B*1000).toFixed(3)} mT`;
+   note='Uzun solenoid ichidagi markaziy maydon yaqinlashuvi. O‘zak uchun μᵣ qiymatlari shartli va materialga qarab o‘zgaradi.';
+   meter=Math.min(100,B*1000/100*100);
+   el('f-core').addEventListener('change',draw);
+  }
+  el('f-controls').innerHTML=controls;el('f-visual').innerHTML=svg;el('f-result').textContent=result;el('f-formula').textContent=formula;el('f-note').textContent=note;el('f-meter').style.width=Math.max(0,Math.min(100,meter))+'%';
+  el('f-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  el('f-controls').querySelectorAll('select').forEach(i=>i.addEventListener('change',draw));
+ }
+ el('f-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderInductionAdvanced(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='induction'));
+ area.innerHTML=`<article class="card"><h3>Elektromagnit induksiya — Faradey va Lens qonunlari</h3><img src="/static/induction_lenz_lab.webp" alt="G‘altak, magnit, galvanometr va generatorli elektromagnit induksiya laboratoriyasi" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">Magnit oqimining o‘zgarishi g‘altakda induksion EYK hosil qiladi. Harakat, magnit maydoni, o‘ramlar soni va g‘altak yuzasining ta’sirini o‘rganing.</p><div class="field"><label for="i-kind">Tajriba</label><select id="i-kind"><option value="faraday">Faradey qonuni va Lens yo‘nalishi</option><option value="inductance">G‘altak induktivligi va energiya</option><option value="rl">RL zanjirida tokning o‘zgarishi</option></select></div><div id="i-controls" class="lab-controls"></div><div class="item"><div id="i-visual" style="overflow-x:auto"></div><div class="lab-result" id="i-result"></div><p id="i-formula"></p><div class="meter"><div id="i-meter"></div></div><div class="lab-note" id="i-note"></div></div><p class="small muted">Barcha tajribalar past xavfli nazariy modellar sifatida berilgan. Haqiqiy tarmoq kuchlanishi yoki yuqori quvvatli qurilmalarni ulash bo‘yicha ko‘rsatma emas.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const ctrl=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ function draw(){
+  const kind=el('i-kind').value;let controls='',svg='',result='',formula='',note='',meter=0;
+  if(kind==='faraday'){
+   controls=ctrl('i-turns','O‘ramlar soni N',10,1000,200,10)+ctrl('i-field','Magnit induksiya B (mT)',1,500,100,1)+ctrl('i-area','G‘altak yuzi A (cm²)',5,500,100,5)+ctrl('i-speed','Magnit oqimi o‘zgarish tezligi d(cosθ)/dt (s⁻¹)',0,20,4,0.5)+`<div class="field"><label for="i-direction">Magnit harakati</label><select id="i-direction"><option value="1">Oqim ortmoqda</option><option value="-1">Oqim kamaymoqda</option></select></div>`;
+   const N=+el('i-turns').value,B=+el('i-field').value/1000,A=+el('i-area').value/10000,s=+el('i-speed').value,dir=+el('i-direction').value,E=N*B*A*s;
+   [['i-turns',N],['i-field',B*1000],['i-area',A*10000],['i-speed',s]].forEach(([id,v])=>el(id+'-v').textContent=Number(v).toFixed(1));
+   svg=`<svg viewBox="0 0 440 190" width="100%" role="img" aria-label="Magnit g‘altak tomon harakatlanib magnit oqimini o‘zgartiradi"><rect x="245" y="35" width="55" height="120" rx="8" fill="none" stroke="#d97706" stroke-width="8"/>${Array.from({length:8},(_,j)=>`<path d="M${245+j*7} 35 V155" stroke="#f59e0b" stroke-width="2"/>`).join('')}<rect x="${dir===1?70:125}" y="70" width="90" height="45" rx="6" fill="#dc4545"/><rect x="${dir===1?70:125}" y="70" width="45" height="45" rx="6" fill="#3976d5"/><text x="${dir===1?92:147}" y="99" fill="white" text-anchor="middle">S</text><text x="${dir===1?137:192}" y="99" fill="white" text-anchor="middle">N</text><path d="${dir===1?'170 92 H225':'225 92 H170'}" stroke="#38bdf8" stroke-width="3" fill="none"/><path d="${dir===1?'215 84 L225 92 L215 100':'180 84 L170 92 L180 100'}" stroke="#38bdf8" stroke-width="3" fill="none"/><text x="275" y="178" text-anchor="middle" fill="currentColor">N = ${N} o‘ram</text></svg>`;
+   result=`Induksion EYK moduli |ε| = ${E.toFixed(3)} V`;
+   formula=`|ε| = N·|dΦ/dt| ≈ N·B·A·|d(cosθ)/dt| = ${E.toFixed(3)} V`;
+   note=`Lens qonuniga ko‘ra induksion tok hosil qilgan magnit maydon oqim o‘zgarishiga qarshilik qiladi. Oqim ${dir===1?'ortmoqda':'kamaymoqda'}; yo‘nalish o‘zgarishga qarshi bo‘ladi.`;
+   meter=Math.min(100,E/10*100);
+  }else if(kind==='inductance'){
+   controls=ctrl('i-n','O‘ramlar soni N',50,2000,500,50)+ctrl('i-length','G‘altak uzunligi l (cm)',2,100,20,1)+ctrl('i-radius','G‘altak radiusi r (cm)',0.5,10,2,0.5)+ctrl('i-current','Tok I (A)',0.1,5,2,0.1);
+   const N=+el('i-n').value,l=+el('i-length').value/100,r=+el('i-radius').value/100,I=+el('i-current').value,L=mu0*N*N*Math.PI*r*r/l,W=.5*L*I*I;
+   [['i-n',N],['i-length',l*100],['i-radius',r*100],['i-current',I]].forEach(([id,v])=>el(id+'-v').textContent=Number(v).toFixed(1));
+   svg=`<svg viewBox="0 0 440 180" width="100%" role="img" aria-label="G‘altakda magnit maydon va energiya saqlanishi"><rect x="90" y="55" width="260" height="65" rx="8" fill="#b87333" fill-opacity=".13" stroke="#d97706" stroke-width="2"/>${Array.from({length:20},(_,j)=>`<path d="M${100+j*12} 48 Q${90+j*12} 87 ${100+j*12} 127" fill="none" stroke="#d97706" stroke-width="4"/>`).join('')}<path d="M115 87 H325 M315 79 L325 87 L315 95" stroke="#38bdf8" stroke-width="3" fill="none"/><text x="220" y="25" text-anchor="middle" fill="currentColor">L = ${L.toFixed(4)} H</text><text x="220" y="155" text-anchor="middle" fill="currentColor">Magnit maydon energiyasi</text></svg>`;
+   result=`Induktivlik L = ${L.toFixed(4)} H; energiya W = ${(W*1000).toFixed(3)} mJ`;
+   formula=`L ≈ μ₀N²πr²/l; W = ½LI² = ${(W*1000).toFixed(3)} mJ`;
+   note='Uzun havo o‘zakli solenoid yaqinlashuvi. Haqiqiy g‘altak induktivligiga geometriya, o‘zak va sochilish oqimi ta’sir qiladi.';
+   meter=Math.min(100,L*100);
+  }else{
+   controls=ctrl('i-resistance','Qarshilik R (Ω)',1,100,10,1)+ctrl('i-inductance','Induktivlik L (mH)',1,1000,100,1)+ctrl('i-voltage','Manba kuchlanishi U (V)',1,24,12,1)+ctrl('i-time','Vaqt t (ms)',0,1000,200,5);
+   const R=+el('i-resistance').value,L=+el('i-inductance').value/1000,U=+el('i-voltage').value,t=+el('i-time').value/1000,tau=L/R,Imax=U/R,I=Imax*(1-Math.exp(-t/tau));
+   [['i-resistance',R],['i-inductance',L*1000],['i-voltage',U],['i-time',t*1000]].forEach(([id,v])=>el(id+'-v').textContent=Number(v).toFixed(0));
+   const pts=Array.from({length:61},(_,j)=>{const tt=j/60*5*tau,ii=Imax*(1-Math.exp(-tt/tau));return `${35+j*6},${155-120*ii/Imax}`}).join(' ');
+   svg=`<svg viewBox="0 0 430 190" width="100%" role="img" aria-label="RL zanjirida tokning vaqt bo‘yicha ortish grafigi"><path d="M35 20 V155 H405" stroke="currentColor" fill="none"/><polyline points="${pts}" stroke="#38bdf8" stroke-width="3" fill="none"/><circle cx="${35+Math.min(5,t/tau)/5*360}" cy="${155-120*I/Imax}" r="5" fill="#f59e0b"/><text x="220" y="180" fill="currentColor" text-anchor="middle">Vaqt →</text><text x="42" y="15" fill="currentColor">I</text></svg>`;
+   result=`Vaqt doimiysi τ = ${(tau*1000).toFixed(1)} ms; tok I(t) = ${I.toFixed(3)} A`;
+   formula=`τ = L/R; I(t) = (U/R)(1−e^(−t/τ)); I∞ = ${Imax.toFixed(3)} A`;
+   note='Tok manba ulanganda eksponensial ravishda barqaror qiymatga yaqinlashadi. Bu ideal RL zanjirining ulanish jarayoni.';
+   meter=Math.min(100,I/Imax*100);
+  }
+  el('i-controls').innerHTML=controls;el('i-visual').innerHTML=svg;el('i-result').textContent=result;el('i-formula').textContent=formula;el('i-note').textContent=note;el('i-meter').style.width=Math.max(0,Math.min(100,meter))+'%';
+  el('i-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  el('i-controls').querySelectorAll('select').forEach(i=>i.addEventListener('change',draw));
+ }
+ el('i-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderWavesLab(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='waves'));
+ area.innerHTML=`<article class="card"><h3>Mexanik to‘lqinlar, tovush va rezonans virtual laboratoriyasi</h3><img src="/static/mechanical_waves_sound_lab.webp" alt="Suv to‘lqinlari vannasi, kamerton, rezonans trubasi, karnay va tovush o‘lchagichli fizika laboratoriyasi" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="muted">To‘lqin tezligi, Doppler effekti, tovush intensivligi va rezonansni interaktiv modellar orqali o‘rganing.</p><div class="field"><label for="w-kind">Tajriba</label><select id="w-kind"><option value="wave">Mexanik to‘lqin parametrlari</option><option value="doppler">Doppler effekti</option><option value="intensity">Tovush intensivligi va darajasi</option><option value="resonance">Havo ustunida rezonans</option></select></div><div id="w-controls" class="lab-controls"></div><div class="item"><div id="w-visual" style="overflow-x:auto"></div><div class="lab-result" id="w-result"></div><p id="w-formula"></p><div class="meter"><div id="w-meter"></div></div><div class="lab-note" id="w-note"></div></div><p class="small muted">Modellar ideal sharoitga asoslangan. Tovush darajasi hisoblari nuqtaviy manba va erkin maydon yaqinlashuvidir; real xonadagi aks-sado va to‘siqlar hisobga olinmaydi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const ctrl=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ function draw(){
+  const kind=el('w-kind').value;let controls='',svg='',result='',formula='',note='',meter=0;
+  if(kind==='wave'){
+   controls=ctrl('w-freq','Chastota f (Hz)',1,100,5,1)+ctrl('w-speed','To‘lqin tezligi v (m/s)',1,100,20,1)+ctrl('w-amp','Amplituda A (cm)',1,10,4,0.5);
+   const f=+el('w-freq').value,v=+el('w-speed').value,A=+el('w-amp').value,lambda=v/f;
+   [['w-freq',f],['w-speed',v],['w-amp',A]].forEach(([id,x])=>el(id+'-v').textContent=Number(x).toFixed(1));
+   const pts=Array.from({length:121},(_,i)=>`${20+i*3.2},${95-A*7*Math.sin(i/120*2*Math.PI*4)}`).join(' ');
+   svg=`<svg viewBox="0 0 430 190" width="100%" role="img" aria-label="Mexanik to‘lqinning amplituda va to‘lqin uzunligi ko‘rsatilgan grafigi"><path d="M20 95 H410" stroke="currentColor" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="3"/><path d="M20 25 V165" stroke="currentColor" opacity=".3"/><path d="M20 170 H120 M20 165 L20 175 M120 165 L120 175" stroke="#eab308" stroke-width="2"/><text x="70" y="185" text-anchor="middle" fill="currentColor">λ = ${lambda.toFixed(2)} m</text><text x="30" y="18" fill="currentColor">A</text></svg>`;
+   result=`To‘lqin uzunligi λ = ${lambda.toFixed(3)} m; davr T = ${(1/f).toFixed(3)} s`;
+   formula=`v = λf; λ = v/f = ${v}/${f} = ${lambda.toFixed(3)} m`;
+   note='Bir xil muhitda to‘lqin tezligi o‘zgarmasa, chastota ortishi bilan to‘lqin uzunligi kamayadi.';
+   meter=Math.min(100,lambda/20*100);
+  }else if(kind==='doppler'){
+   controls=ctrl('w-sourcef','Manba chastotasi f₀ (Hz)',100,2000,800,10)+ctrl('w-sourcev','Manba tezligi vₛ (m/s)',0,100,20,1)+ctrl('w-soundspeed','Tovush tezligi v (m/s)',300,360,340,1);
+   const f=+el('w-sourcef').value,vs=+el('w-sourcev').value,v=+el('w-soundspeed').value;
+   [['w-sourcef',f],['w-sourcev',vs],['w-soundspeed',v]].forEach(([id,x])=>el(id+'-v').textContent=x);
+   const approaching=f*v/(v-vs),receding=f*v/(v+vs);
+   svg=`<svg viewBox="0 0 430 190" width="100%" role="img" aria-label="Harakatlanayotgan tovush manbai oldida to‘lqin frontlari zichroq, orqasida siyrakroq"><rect x="185" y="65" width="65" height="55" rx="10" fill="#64748b"/><circle cx="218" cy="92" r="12" fill="#eab308"/><path d="M250 92 H300 M290 84 L300 92 L290 100" stroke="#38bdf8" stroke-width="3" fill="none"/>${[0,1,2,3].map(i=>`<path d="M${250+i*18} ${35-i*8} Q${300+i*20} 92 ${250+i*18} ${150+i*8}" fill="none" stroke="#38bdf8" stroke-width="2" opacity="${1-i*.15}"/>`).join('')}${[0,1,2].map(i=>`<path d="M${185-i*35} ${45-i*10} Q${135-i*25} 92 ${185-i*35} ${140+i*10}" fill="none" stroke="#f59e0b" stroke-width="2"/>`).join('')}<text x="320" y="25" fill="currentColor">Oldinda</text><text x="25" y="25" fill="currentColor">Orqada</text></svg>`;
+   result=`Oldinda f′ = ${approaching.toFixed(1)} Hz; orqada f′ = ${receding.toFixed(1)} Hz`;
+   formula=`f′old = f₀·v/(v−vₛ); f′orq = f₀·v/(v+vₛ)`;
+   note='Manba kuzatuvchiga yaqinlashganda eshitiladigan chastota ortadi; uzoqlashganda kamayadi. Kuzatuvchi tinch deb olingan.';
+   meter=Math.min(100,approaching/3000*100);
+  }else if(kind==='intensity'){
+   controls=ctrl('w-power','Manba quvvati P (W)',0.1,100,1,0.1)+ctrl('w-distance','Masofa r (m)',0.5,50,2,0.5);
+   const P=+el('w-power').value,r=+el('w-distance').value,I=P/(4*Math.PI*r*r),L=10*Math.log10(I/1e-12);
+   [['w-power',P],['w-distance',r]].forEach(([id,x])=>el(id+'-v').textContent=Number(x).toFixed(1));
+   svg=`<svg viewBox="0 0 430 190" width="100%" role="img" aria-label="Nuqtaviy tovush manbasidan tarqalayotgan sferik to‘lqinlar"><circle cx="95" cy="95" r="14" fill="#f59e0b"/>${[35,65,95,125].map(rad=>`<circle cx="95" cy="95" r="${rad}" fill="none" stroke="#38bdf8" stroke-width="2" opacity="${1-rad/180}"/>`).join('')}<path d="M95 95 H360 M350 87 L360 95 L350 103" stroke="#eab308" stroke-width="2" fill="none"/><text x="230" y="80" fill="currentColor">r = ${r.toFixed(1)} m</text><text x="230" y="120" fill="currentColor">I ∝ 1/r²</text></svg>`;
+   result=`Intensivlik I = ${I.toExponential(3)} W/m²; tovush darajasi L = ${L.toFixed(1)} dB`;
+   formula=`I = P/(4πr²); L = 10 log₁₀(I/I₀), I₀ = 10⁻¹² W/m²`;
+   note='Bu ideal nuqtaviy manba hisobidir. dB qiymati manbaning umumiy akustik quvvati butunlay tovushga aylangan deb faraz qiladi; real o‘lchovdan farq qilishi mumkin.';
+   meter=Math.max(0,Math.min(100,(L+10)/130*100));
+  }else{
+   controls=ctrl('w-frequency','Kamerton chastotasi f (Hz)',100,1000,440,5)+ctrl('w-soundv','Tovush tezligi v (m/s)',320,360,343,1)+ctrl('w-harmonic','Rezonans tartibi n',1,5,1,1);
+   const f=+el('w-frequency').value,v=+el('w-soundv').value,n=+el('w-harmonic').value,lambda=v/f,L=(2*n-1)*lambda/4;
+   [['w-frequency',f],['w-soundv',v],['w-harmonic',n]].forEach(([id,x])=>el(id+'-v').textContent=x);
+   svg=`<svg viewBox="0 0 430 190" width="100%" role="img" aria-label="Bir uchi yopiq rezonans trubasida havo ustuni va turg‘un to‘lqin"><rect x="165" y="20" width="75" height="145" rx="8" fill="#38bdf8" fill-opacity=".1" stroke="#94a3b8" stroke-width="3"/><rect x="165" y="${165-Math.min(140,L*80)}" width="75" height="${Math.min(140,L*80)}" fill="#38bdf8" opacity=".25"/><path d="M202 30 Q${202+30} 70 202 105 Q172 140 202 160" fill="none" stroke="#eab308" stroke-width="3"/><path d="M150 165 H255" stroke="#94a3b8" stroke-width="5"/><text x="270" y="90" fill="currentColor">Havo ustuni</text><text x="270" y="115" fill="currentColor">L ≈ ${(L*100).toFixed(1)} cm</text></svg>`;
+   result=`Rezonansdagi havo ustuni uzunligi L = ${(L*100).toFixed(2)} cm`;
+   formula=`L = (2n−1)λ/4; λ = v/f = ${lambda.toFixed(3)} m`;
+   note='Bir uchi yopiq trubada rezonans uzunliklari toq chorak to‘lqinlarga mos keladi. Chekka tuzatish va real truba diametri hisobga olinmagan.';
+   meter=Math.min(100,L/1.5*100);
+  }
+  el('w-controls').innerHTML=controls;el('w-visual').innerHTML=svg;el('w-result').textContent=result;el('w-formula').textContent=formula;el('w-note').textContent=note;el('w-meter').style.width=Math.max(0,Math.min(100,meter))+'%';
+  el('w-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+ }
+ el('w-kind').addEventListener('change',draw);draw();
+}
+
+
+function renderThermoLab(){
+ const area=$('#labArea');if(!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab==='thermo'));
+ area.innerHTML=`<article class="card"><h3>Issiqlik fizikasi va termodinamika virtual laboratoriyasi</h3><img src="/static/thermodynamics_lab.webp" alt="Issiqlik o‘tkazuvchanlik, konveksiya, nurlanish va gaz qonunlari tajribalari" style="width:100%;max-height:300px;object-fit:contain;background:#0b1724;border-radius:12px;margin:8px 0"><p class="muted">Issiqlik uzatilishining uch turi va ideal gaz jarayonlarini parametrlarni o‘zgartirib o‘rganing.</p><div class="field"><label for="t-kind">Tajriba</label><select id="t-kind"><option value="cond">Issiqlik o‘tkazuvchanlik</option><option value="conv">Konveksiya</option><option value="rad">Issiqlik nurlanishi</option><option value="gas">Ideal gaz jarayonlari</option></select></div><div id="t-controls" class="lab-controls"></div><div class="item"><div id="t-visual" style="overflow-x:auto"></div><div class="lab-result" id="t-result"></div><p id="t-formula"></p><div class="meter"><div id="t-meter"></div></div><div class="lab-note" id="t-note"></div></div><p class="small muted">Material koeffitsiyentlari taxminiy o‘quv qiymatlaridir. Konveksiya modeli sifat jihatdan ko‘rsatiladi. Nurlanish hisobida ideal sirt modeli qo‘llanadi.</p></article>`;
+ const el=id=>document.getElementById(id);
+ const slider=(id,label,min,max,val,step)=>`<div class="field"><label for="${id}">${label}: <b id="${id}-v">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+ function draw(){
+  const kind=el('t-kind').value;let controls='',svg='',result='',formula='',note='',meter=0;
+  if(kind==='cond'){
+   controls=`<div class="field"><label for="t-material">Material</label><select id="t-material"><option value="205">Alyuminiy (k ≈ 205 W/(m·K))</option><option value="390">Mis (k ≈ 390 W/(m·K))</option><option value="0.8">Shisha (k ≈ 0.8 W/(m·K))</option><option value="0.15">Yog‘och (k ≈ 0.15 W/(m·K))</option></select></div>`+slider('t-area','Kesim yuzi A (cm²)',1,30,10,1)+slider('t-delta','Haroratlar farqi ΔT (K)',5,150,60,5)+slider('t-thick','Qalinlik d (mm)',1,50,10,1);
+   const k=+el('t-material').value,A=+el('t-area').value*1e-4,dt=+el('t-delta').value,d=+el('t-thick').value/1000,q=k*A*dt/d;
+   [['t-area',A*1e4],['t-delta',dt],['t-thick',d*1000]].forEach(([id,x])=>el(id+'-v').textContent=Number(x).toFixed(0));
+   svg=`<svg viewBox="0 0 430 170" width="100%" role="img" aria-label="Issiq va sovuq tomonlar orasidagi qattiq qatlam"><rect x="45" y="45" width="130" height="70" rx="8" fill="#ef4444" opacity=".8"/><rect x="175" y="45" width="100" height="70" fill="#94a3b8"/><rect x="275" y="45" width="110" height="70" rx="8" fill="#38bdf8" opacity=".8"/><path d="M90 80 H340 M330 72 L340 80 L330 88" stroke="white" stroke-width="3" fill="none"/><text x="110" y="35" text-anchor="middle" fill="currentColor">Issiq tomon</text><text x="330" y="35" text-anchor="middle" fill="currentColor">Sovuq tomon</text><text x="225" y="137" text-anchor="middle" fill="currentColor">d = ${d*1000} mm</text></svg>`;
+   result=`Issiqlik uzatish quvvati Q/ t ≈ ${q.toFixed(2)} W`;
+   formula=`Q/t = kAΔT/d; k = ${k} W/(m·K), A = ${A.toExponential(2)} m²`;
+   note='Qalinlik ortsa issiqlik uzatish quvvati kamayadi. Hisob bir o‘lchamli, statsionar issiqlik oqimi uchun.';meter=Math.min(100,q/100*100);
+  }else if(kind==='conv'){
+   controls=slider('t-hot','Suyuqlikning issiq qismi (°C)',30,100,80,1)+slider('t-cold','Sovuq qism (°C)',5,40,20,1)+slider('t-flow','Oqim faolligi (shartli birlik)',1,10,5,1);
+   const hot=+el('t-hot').value,cold=+el('t-cold').value,flow=+el('t-flow').value,dt=Math.max(0,hot-cold),strength=dt*flow/10;
+   [['t-hot',hot],['t-cold',cold],['t-flow',flow]].forEach(([id,x])=>el(id+'-v').textContent=x);
+   svg=`<svg viewBox="0 0 430 190" width="100%" role="img" aria-label="Suyuqlikda issiq oqim yuqoriga, sovuq oqim pastga harakatlanadi"><rect x="110" y="15" width="210" height="155" rx="12" fill="#38bdf8" fill-opacity=".12" stroke="#94a3b8" stroke-width="3"/><path d="M155 140 C115 100 145 55 185 40 M175 42 L185 40 L180 52 M275 40 C315 85 285 130 245 145 M255 133 L245 145 L258 148" fill="none" stroke="#ef4444" stroke-width="5"/><path d="M185 40 C220 20 250 30 275 40 M245 145 C210 170 180 155 155 140" fill="none" stroke="#38bdf8" stroke-width="5"/><text x="215" y="95" text-anchor="middle" fill="currentColor">Konvektiv aylanish</text></svg>`;
+   result=`Haroratlar farqi ΔT = ${dt} °C; oqim faolligi ko‘rsatkichi = ${strength.toFixed(1)} (shartli)`;
+   formula='Konveksiya: issiq, zichligi kichikroq suyuqlik/gaz ko‘tariladi; sovuqroq qismi pastga tushadi.';
+   note='Bu miqdoriy issiqlik quvvati emas, balki harorat farqi va oqim faolligi ortganda aylanish kuchayishini ko‘rsatuvchi soddalashtirilgan model.';meter=Math.min(100,strength*2);
+  }else if(kind==='rad'){
+   controls=slider('t-temp','Sirt harorati T (K)',280,1000,500,10)+slider('t-sur','Atrof-muhit harorati Tₐ (K)',250,400,300,5)+slider('t-eps','Emissivlik ε',0.1,1,0.9,0.05)+slider('t-surface','Sirt yuzi A (m²)',0.1,3,1,0.1);
+   const T=+el('t-temp').value,Ta=+el('t-sur').value,e=+el('t-eps').value,A=+el('t-surface').value,sigma=5.670374419e-8,P=e*sigma*A*(T**4-Ta**4);
+   [['t-temp',T],['t-sur',Ta],['t-eps',e],['t-surface',A]].forEach(([id,x])=>el(id+'-v').textContent=Number(x).toFixed(id==='t-eps'?2:1));
+   svg=`<svg viewBox="0 0 430 170" width="100%" role="img" aria-label="Qizigan sirt infraqizil nurlanish chiqaradi"><rect x="45" y="55" width="115" height="65" rx="10" fill="#f97316"/><path d="M165 70 Q220 25 280 70 M165 90 Q230 55 300 90 M165 110 Q220 155 280 110" fill="none" stroke="#fbbf24" stroke-width="4"/><rect x="310" y="55" width="75" height="65" rx="8" fill="#64748b"/><text x="102" y="42" text-anchor="middle" fill="currentColor">Issiq sirt</text><text x="347" y="42" text-anchor="middle" fill="currentColor">Sensor</text></svg>`;
+   result=`Sof nurlanish quvvati P ≈ ${P.toFixed(2)} W`;
+   formula='P = εσA(T⁴ − Tₐ⁴), σ = 5.67×10⁻⁸ W/(m²·K⁴)';
+   note='Harorat Kelvin shkalasida olinadi. Hisob sirtning atrofga sof nurlanishini beradi; konveksiya va o‘tkazuvchanlik kiritilmagan.';meter=Math.min(100,P/500*100);
+  }else{
+   controls=`<div class="field"><label for="t-process">Jarayon turi</label><select id="t-process"><option value="iso">Izotermik (T = const)</option><option value="isob">Izobarik (P = const)</option><option value="isoch">Izoxorik (V = const)</option></select></div>`+slider('t-vol','Yakuniy hajm V₂ (L)',0.5,5,3,0.1)+slider('t-gtemp','Yakuniy harorat T₂ (K)',200,600,400,5);
+   const proc=el('t-process').value,V1=2,P1=100,T1=300,Vset=+el('t-vol').value,Tset=+el('t-gtemp').value,n= P1*V1/(8.314*T1);let V2=Vset,P2=P1,T2=Tset,work=0,desc='';
+   if(proc==='iso'){T2=T1;P2=P1*V1/V2;work=P1*V1*Math.log(V2/V1);desc='Harorat o‘zgarmaydi; P·V = const.';}
+   if(proc==='isob'){P2=P1;T2=Tset;V2=V1*T2/T1;work=P1*(V2-V1);}
+   if(proc==='isoch'){V2=V1;T2=Tset;P2=P1*T2/T1;work=0;}
+   el('t-vol-v').textContent=Vset.toFixed(1);el('t-gtemp-v').textContent=Tset.toFixed(0);
+   const x1=75,x2=365,y1=145,y2=Math.max(25,145-(P2/250)*110);
+   svg=`<svg viewBox="0 0 430 190" width="100%" role="img" aria-label="Ideal gaz jarayoni uchun bosim-hajm diagrammasi"><path d="M55 15 V150 H390" fill="none" stroke="currentColor" opacity=".7" stroke-width="2"/><text x="18" y="20" fill="currentColor">P</text><text x="390" y="170" fill="currentColor">V</text><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#38bdf8" stroke-width="4" fill="none"/><circle cx="${x1}" cy="${y1}" r="5" fill="#f59e0b"/><circle cx="${x2}" cy="${y2}" r="5" fill="#f59e0b"/><text x="65" y="165" fill="currentColor">1</text><text x="370" y="${Math.max(20,y2-8)}" fill="currentColor">2</text><text x="220" y="185" text-anchor="middle" fill="currentColor">Sxematik P–V diagramma</text></svg>`;
+   result=`n ≈ ${n.toFixed(3)} mol; P₂ = ${P2.toFixed(1)} kPa; V₂ = ${V2.toFixed(2)} L; T₂ = ${T2.toFixed(1)} K; A ≈ ${work.toFixed(2)} J`;
+   formula='PV = nRT; A = ∫P dV. Izotermik: P₁V₁=P₂V₂; izobarik: V/T=const; izoxorik: P/T=const.';
+   note=proc==='iso'?desc:proc==='isob'?'Bosim o‘zgarmaydi; hajm haroratga proporsional o‘zgaradi.':'Hajm o‘zgarmaydi; bosim haroratga proporsional o‘zgaradi.';meter=Math.min(100,Math.abs(P2)/250*100);
+  }
+  el('t-controls').innerHTML=controls;el('t-visual').innerHTML=svg;el('t-result').textContent=result;el('t-formula').textContent=formula;el('t-note').textContent=note;el('t-meter').style.width=Math.max(0,Math.min(100,meter))+'%';
+  el('t-controls').querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));el('t-controls').querySelectorAll('select').forEach(i=>i.addEventListener('change',draw));
+ }
+ el('t-kind').addEventListener('change',draw);draw();
+}
+
+function renderLab(key){
+ if(key==='thermo'){renderThermoLab();return;}
+ if(key==='waves'){renderWavesLab();return;}
+ if(key==='induction'){renderInductionAdvanced();return;}
+ if(key==='fields'){renderFields();return;}
+ if(key==='emwaves'){renderEMWaves();return;}
+ if(key==='nuclear'){renderNuclear();return;}
+ if(key==='atomic'){renderAtomic();return;}
+ if(key==='oscillations'){renderOscillations();return;}
+ if(key==='optics'){renderOptics();return;}
+ if(key==='generator'||key==='transformer'){renderInduction(key);return;}
+ if(key==='circuit'){renderCircuit();return;}
+ if(key==='seriesparallel'){renderSeriesParallel();return;}
+ const d=labDefs[key], area=$('#labArea'); if(!d||!area)return;
+ $$('.labChoice').forEach(b=>b.classList.toggle('active',b.dataset.lab===key));
+ area.innerHTML=`<article class="card"><h3>${d.title}</h3><p class="muted">${d.desc}</p><div class="lab-controls">${d.fields.map(([id,label,min,max,val,step])=>`<div class="field"><label for="lab-${id}">${label}: <b id="lab-${id}-v">${val}</b></label><input id="lab-${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`).join('')}</div><div class="item"><div class="small muted" id="lab-label"></div><div class="lab-result" id="lab-value"></div><p id="lab-formula"></p><div class="meter"><div id="lab-meter"></div></div><div class="lab-note" id="lab-note"></div><div id="lab-visual" class="lab-note" aria-live="polite"></div></div><p class="small muted">Eslatma: natijalar ideal sharoitdagi soddalashtirilgan model bo‘yicha hisoblanadi.</p></article>`;
+ const update=()=>{const v={};d.fields.forEach(([id])=>{const el=$('#lab-'+id);v[id]=Number(el.value);$('#lab-'+id+'-v').textContent=el.value});const r=d.calc(v);$('#lab-label').textContent=r.label;$('#lab-value').textContent=r.value.toFixed(2)+' '+r.unit;$('#lab-formula').textContent=r.formula;$('#lab-meter').style.width=r.bar+'%';$('#lab-note').textContent=r.note};
+ d.fields.forEach(([id])=>$('#lab-'+id).addEventListener('input',update));update();
+}
+$$('.labChoice').forEach(b=>b.addEventListener('click',()=>renderLab(b.dataset.lab)));
+
+(async()=>{try{await enter(await api('/api/me'))}catch{}})();
+
+async function startAdaptiveQuiz(lessonId){
+  const area=$('#quizArea'); showTab('quiz'); area.textContent='AI sizning natijalaringizga mos individual test tayyorlamoqda...';
+  try{
+    const quiz=await api('/api/adaptive-quiz/'+lessonId,{method:'POST'});
+    area.innerHTML=`<h3>${esc(quiz.title)} — AI individual testi</h3><p class="muted">5 ta savol. Javob kaliti test yakunlangandan keyin ko‘rsatiladi.</p><form id="adaptiveForm">${quiz.questions.map(q=>`<article class="item"><b>${q.id}. ${esc(q.question)}</b><p class="small muted">Qiyinlik: ${esc(q.difficulty)}</p>${q.options.map((o,i)=>`<label class="option"><input type="radio" name="q${q.id}" value="${i}" required> ${esc(o)}</label>`).join('')}</article>`).join('')}<button class="primary">Testni yakunlash</button></form>`;
+    $('#adaptiveForm').onsubmit=async e=>{e.preventDefault();const answers={};quiz.questions.forEach(q=>{const v=new FormData(e.target).get('q'+q.id);if(v!==null)answers[String(q.id)]=Number(v)});try{const result=await api('/api/adaptive-quiz/'+quiz.quiz_id+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});area.innerHTML=`<article class="card"><h3>Test natijasi</h3><h1 class="score">${result.score}/${result.total} (${result.percent}%)</h1><p>${esc(result.message)}</p>${result.details.map(d=>`<article class="item"><b>${d.number}-savol: ${d.correct?'To‘g‘ri':'Noto‘g‘ri'}</b><p>${esc(d.explanation)}</p></article>`).join('')}<button class="secondary" onclick="loadProfile();showTab('profile')">Bilim xaritasini ko‘rish</button></article>`;}catch(err){message(area,err.message,'error')}}
+  }catch(err){area.textContent=err.message}
+}
+
+</script></body></html>

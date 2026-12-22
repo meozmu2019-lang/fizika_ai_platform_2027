@@ -1,0 +1,9 @@
+FIZIKA AI V31 — GITHUB UCHUN TAYYOR PAPKA TUZILISHI
+
+1) ZIP faylni kompyuterga yuklab oling.
+2) ZIP ustida sichqonchaning o‘ng tugmasi -> Extract All (Barchasini chiqarish).
+3) Chiqarilgan papkaning ichida main.py, requirements.txt va static papkasi bir qatorda turadi.
+4) GitHub repository bosh sahifasiga shu fayl va papkalarni yuklang. ZIP faylning o‘zini GitHub’ga yuklamang.
+5) Render sozlamalari: Root Directory — BO‘SH; Build Command — pip install -r requirements.txt; Start Command — uvicorn main:app --host 0.0.0.0 --port $PORT.
+
+Muhim: GitHub bosh sahifasida main.py va static/ yonma-yon ko‘rinishi shart.
